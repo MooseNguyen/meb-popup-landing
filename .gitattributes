@@ -1,0 +1,12 @@
+# Keep LF in the repository and in every working copy, so Prettier (endOfLine: lf)
+# gives the same result on Windows as on CI.
+* text=auto eol=lf
+
+# Binary files: never touch their bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.woff2 binary
+*.ico binary
