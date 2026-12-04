@@ -2388,3 +2388,42 @@ html.reveal-ready [data-reveal-section]:not(.is-revealed) [data-reveal] {
     transition-duration: 0ms !important;
   }
 }
+
+/* Not-found page (404.html): one pastel sheet in the middle of the cream page,
+   with a way back home. It loads no script, so nothing here waits for one. */
+.not-found {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--topbar-h) + 2rem) var(--gutter) 3rem;
+  /* the tilted corner drawings must not widen the page */
+  overflow-x: clip;
+  background: var(--cream) url('/grounds/cream.webp') 0 0 / var(--tile);
+}
+
+.not-found__wrap {
+  max-width: 34rem;
+}
+
+.not-found__code {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(4rem, 14vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cherry);
+}
+
+.not-found__sheet > h1 {
+  margin-block: 0.5rem 1rem;
+  font-size: var(--step-3);
+}
+
+.not-found__sheet > p:not(.not-found__code) {
+  margin-bottom: 1.75rem;
+}
+
+a.topbar__brand {
+  text-decoration: none;
+}

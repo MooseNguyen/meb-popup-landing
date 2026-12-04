@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { escapeHtmlAttribute, parseRegisterFormUrl, parseSiteUrl } from './config/site-env.ts';
 
@@ -31,7 +32,30 @@ function siteEnvPlugin(mode: string, isBuild: boolean): Plugin {
         .replaceAll('__REGISTER_FORM_URL__', escapeHtmlAttribute(registerFormUrl))
         .replaceAll('__SITE_URL__', escapeHtmlAttribute(siteUrl));
     },
+    // robots.txt and sitemap.xml need the site's absolute URL, which is only
+    // known at build time, so they are written here instead of kept in public/.
+    generateBundle() {
+      if (!isBuild) return;
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: renderRobots(siteUrl) });
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(siteUrl) });
+    },
   };
+}
+
+function renderRobots(siteUrl: string): string {
+  return ['User-agent: *', 'Allow: /', '', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n');
+}
+
+// One page only. siteUrl is a parsed origin (scheme, host, port), so it holds no
+// character that needs escaping in XML.
+function renderSitemap(siteUrl: string): string {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    `  <url><loc>${siteUrl}/</loc></url>`,
+    '</urlset>',
+    '',
+  ].join('\n');
 }
 
 function safeOrPlaceholder(raw: string): string {
@@ -46,6 +70,13 @@ export default defineConfig(({ mode, command }) => ({
   plugins: [siteEnvPlugin(mode, command === 'build')],
   build: {
     target: 'es2022',
+    // Vercel serves dist/404.html, with a 404 status, for any path that has no file
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        notFound: resolve(import.meta.dirname, '404.html'),
+      },
+    },
     // The only large chunk is three.js (~140 KB gzip). It is lazy-loaded when
     // the zone map scrolls into view, so it never blocks the first paint.
     chunkSizeWarningLimit: 600,

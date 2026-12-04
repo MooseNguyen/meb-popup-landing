@@ -59,6 +59,8 @@ Both values are public: they appear in the HTML. They are configuration, not sec
 
 `vercel.json` sets basic security headers on every response (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, a `Permissions-Policy` that turns off camera, microphone, location, payment, USB and Topics; Vercel adds HSTS itself) and cache headers: the hashed files in `/assets` are cached for a year, and the photos, drawings and background tiles for a day, then revalidated in the background for up to a week. Give a replaced photo a new file name if returning visitors must see it at once.
 
+The build also writes `robots.txt` (allow all, with the sitemap's address) and a one-page `sitemap.xml`, both on the site URL (`VITE_SITE_URL`, else the Vercel production domain), from `vite.config.ts`: they need an absolute URL that is only known at build time, so they are not kept in `public/`. Redeploy after changing the domain. `404.html` is a second Vite entry: Vercel serves it with a 404 status for any path that has no file. It uses the home page's stylesheet (one shared CSS file, already cached for a visitor who came from the home page), carries `noindex`, and loads no script. `vite preview` does not serve it for unknown paths; open `/404.html` to see it locally.
+
 ## Decisions worth knowing
 
 - **Zone split is illustrative.** The brief says where areas A, B and C are, but not how B and C are divided into B1/B2 and C1–C3. The 3D map shows a plausible split and the page says it is a sketch. Replace it in `src/scene/layout.ts` once the client sends a floor plan.
