@@ -63,6 +63,51 @@ test.describe('motion', () => {
     await expect(page.locator('[data-moment][data-moment-failed]')).toHaveCount(0);
   });
 
+  test('the statement is written in as it is scrolled through, then Tân Định is highlighted', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '1');
+    const statement = page.locator('.statement');
+    const words = statement.locator('.mo-w');
+    const place = statement.locator('strong');
+    const highlightWidth = () => place.evaluate((el) => getComputedStyle(el).backgroundSize.split(' ')[0]);
+
+    expect(await statement.locator('.mo-w.is-on').count()).toBe(0);
+    // drawn without the script, the stroke shrinks away once the moment mounts
+    await expect.poll(highlightWidth).toBe('0px');
+
+    // scroll until the statement's bottom is well above the middle of the screen
+    await statement.evaluate((section) => {
+      const text = section.querySelector('.mo-wh__text') as HTMLElement;
+      window.scrollTo(0, text.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.3);
+    });
+    await expect.poll(() => statement.locator('.mo-w.is-on').count()).toBe(await words.count());
+    await expect.poll(highlightWidth).toBe('100%');
+  });
+
+  test('reduced motion shows the statement whole, highlighted, and the photos still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '1');
+    const statement = page.locator('.statement');
+    await expect.poll(() => statement.locator('.mo-w:not(.is-on)').count()).toBe(0);
+    await expect(statement.locator('strong')).not.toHaveCSS('background-size', /^0px/);
+    for (const photo of await page.locator('.photo-frame img').all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect(photo).toHaveCSS('translate', 'none');
+      await expect(photo).toHaveCSS('scale', 'none');
+    }
+  });
+
+  test('photos drift against their frame while it crosses the screen', async ({ page }) => {
+    await page.goto('/');
+    const photo = page.locator('.benefits__photo img');
+    const drift = () => photo.evaluate((img) => parseFloat(getComputedStyle(img).translate.split(' ')[1] ?? '0'));
+    await page.locator('.benefits__photo').evaluate((frame) => frame.scrollIntoView({ block: 'end' }));
+    const entering = await drift();
+    await page.locator('.benefits__photo').evaluate((frame) => frame.scrollIntoView({ block: 'start' }));
+    await expect.poll(drift).toBeGreaterThan(entering);
+  });
+
   test('the pinned tour starts at the top of its section, with no empty screen above it', async ({ page }) => {
     await page.goto('/');
     const tour = page.locator('[data-tour]');
