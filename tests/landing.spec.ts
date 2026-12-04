@@ -122,6 +122,42 @@ test.describe('motion', () => {
   });
 });
 
+test.describe('section reveal', () => {
+  test('a section reveals its contents once it scrolls into view', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/reveal-ready/);
+    const requirements = page.locator('.requirements');
+    await expect(requirements).not.toHaveClass(/is-revealed/);
+
+    await requirements.scrollIntoViewIfNeeded();
+    await expect(requirements).toHaveClass(/is-revealed/);
+    for (const card of await requirements.locator('.note-card').all()) {
+      await expect(card).toHaveCSS('opacity', '1');
+    }
+  });
+
+  test('a page opened at #dang-ky shows the register call', async ({ page }) => {
+    await page.goto('/#dang-ky');
+    await expect(page.locator('.footer')).toHaveClass(/is-revealed/);
+    await expect(page.getByRole('link', { name: /Mở form đăng ký/ })).toHaveCSS('opacity', '1');
+  });
+
+  test('keyboard focus shows a section before it is scrolled into view', async ({ page }) => {
+    await page.goto('/');
+    const zone = page.locator('button[data-zone="A1"]');
+    await zone.focus();
+    await expect(page.locator('.zones')).toHaveClass(/is-revealed/);
+    await expect(zone).toHaveCSS('opacity', '1');
+  });
+
+  test('reduced motion hides nothing', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/reveal-ready/);
+    await expect(page.locator('.benefits [data-reveal]').first()).toHaveCSS('opacity', '1');
+  });
+});
+
 test.describe('decoration', () => {
   test('uses the handwritten faces for title, headings and reading text', async ({ page }) => {
     await page.goto('/');

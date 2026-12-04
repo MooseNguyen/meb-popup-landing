@@ -1568,6 +1568,111 @@ img {
   animation: enter-stamp 480ms var(--ease-out) 760ms both;
 }
 
+/* Section reveal, once per section (src/reveal.ts). Elements are hidden only
+   under html.reveal-ready, which the script sets after it has shown every
+   section already on screen. Animations fill backwards only: once over, the
+   element's own style (and its hover transform) applies again. */
+html.reveal-ready [data-reveal-section]:not(.is-revealed) [data-reveal] {
+  opacity: 0;
+}
+
+.is-revealed:not(.is-instant) [data-reveal] {
+  animation: reveal-rise 560ms var(--ease-out) var(--reveal-delay, 0ms) backwards;
+}
+
+.is-revealed:not(.is-instant) [data-reveal='stick'] {
+  animation-name: reveal-stick;
+  animation-duration: 650ms;
+}
+
+.is-revealed:not(.is-instant) [data-reveal='stick']::before {
+  animation: reveal-tape 360ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 420ms) backwards;
+}
+
+.is-revealed:not(.is-instant) [data-reveal='photo'] {
+  animation-name: reveal-uncover;
+  animation-duration: 700ms;
+}
+
+.is-revealed:not(.is-instant) [data-reveal='photo'] img {
+  animation: reveal-settle 1100ms var(--ease-out) var(--reveal-delay, 0ms) backwards;
+}
+
+.is-revealed:not(.is-instant) [data-reveal='stamp'] {
+  animation-name: reveal-stamp;
+  animation-duration: 480ms;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 300ms);
+}
+
+.is-revealed:not(.is-instant) [data-reveal='drop'] {
+  animation-name: reveal-drop;
+  animation-duration: 700ms;
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* a sheet pressed down onto the page: a little tilted and lifted, then flat */
+@keyframes reveal-stick {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.04) rotate(-2.5deg);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes reveal-tape {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}
+
+@keyframes reveal-uncover {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes reveal-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes reveal-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-14deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes reveal-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+@media print {
+  html.reveal-ready [data-reveal-section] [data-reveal] {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 /* Hover layer: only where a real pointer can hover */
 @media (hover: hover) and (pointer: fine) {
   .button:hover {

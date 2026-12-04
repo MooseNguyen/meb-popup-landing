@@ -1,6 +1,7 @@
 import './style.css';
 import { setupGarlands } from './decor';
 import { playHeroEntrance } from './hero-entrance';
+import { setupReveal } from './reveal';
 import { createZonePicker } from './zone-picker';
 import { setupZoneMap } from './zone-map';
 import { setupSmoothScroll } from './smooth-scroll';
@@ -19,6 +20,7 @@ if (heroTitle) {
 
 setupGarlands();
 setupSmoothScroll();
+setupReveal();
 
 const tour = document.querySelector<HTMLElement>('[data-tour]');
 if (tour) {
