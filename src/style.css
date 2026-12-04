@@ -118,6 +118,11 @@
   --gingham:
     linear-gradient(90deg, rgb(238 185 198 / 0.55) 50%, transparent 50%),
     linear-gradient(rgb(238 185 198 / 0.55) 50%, transparent 50%);
+  /* Confetti of tiny stars, hearts, sparkles and dots: faint pastel on the cream
+     page, faint white on the pink grounds. Light shapes under dark text, so the
+     text contrast stays as on the plain ground. */
+  --confetti-cream: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg opacity='0.55'%3E%3Cpath transform='translate(22 26) rotate(-10) scale(1)' d='M0-6 1.8-1.9 6.3-1.9 2.7 1 4 5.6 0 3 -4 5.6 -2.7 1 -6.3-1.9 -1.8-1.9Z' fill='%23eeb9c6'/%3E%3Cpath transform='translate(98 18) rotate(12) scale(0.9)' d='M0 5-5-.5C-7.5-3-6-6.5-3-6.5-1.6-6.5-.5-5.6 0-4.5.5-5.6 1.6-6.5 3-6.5 6-6.5 7.5-3 5-.5Z' fill='%23a9cbe8'/%3E%3Cpath transform='translate(140 70) rotate(0) scale(1)' d='M0-6C.4-1.6 1.6-.4 6 0 1.6.4.4 1.6 0 6-.4 1.6-1.6.4-6 0-1.6-.4-.4-1.6 0-6Z' fill='%23e8c76f'/%3E%3Ccircle cx='60' cy='70' r='2.2' fill='%23c2264b'/%3E%3Cpath transform='translate(30 110) rotate(-14) scale(0.8)' d='M0 5-5-.5C-7.5-3-6-6.5-3-6.5-1.6-6.5-.5-5.6 0-4.5.5-5.6 1.6-6.5 3-6.5 6-6.5 7.5-3 5-.5Z' fill='%23eeb9c6'/%3E%3Cpath transform='translate(112 124) rotate(18) scale(0.85)' d='M0-6 1.8-1.9 6.3-1.9 2.7 1 4 5.6 0 3 -4 5.6 -2.7 1 -6.3-1.9 -1.8-1.9Z' fill='%23a9cbe8'/%3E%3Cpath transform='translate(70 146) rotate(0) scale(0.8)' d='M0-6C.4-1.6 1.6-.4 6 0 1.6.4.4 1.6 0 6-.4 1.6-1.6.4-6 0-1.6-.4-.4-1.6 0-6Z' fill='%23eeb9c6'/%3E%3Ccircle cx='150' cy='150' r='2' fill='%239cc5a1'/%3E%3Ccircle cx='8' cy='62' r='1.8' fill='%23e8c76f'/%3E%3Ccircle cx='118' cy='84' r='1.6' fill='%23eeb9c6'/%3E%3C/g%3E%3C/svg%3E");
+  --confetti-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg opacity='0.7'%3E%3Ccircle cx='20' cy='20' r='2.6' fill='%23fffaf4'/%3E%3Cpath transform='translate(100 30) rotate(10) scale(0.9)' d='M0-6 1.8-1.9 6.3-1.9 2.7 1 4 5.6 0 3 -4 5.6 -2.7 1 -6.3-1.9 -1.8-1.9Z' fill='%23fffaf4'/%3E%3Ccircle cx='60' cy='80' r='2.2' fill='%23fffaf4'/%3E%3Cpath transform='translate(140 96) rotate(0) scale(0.9)' d='M0-6C.4-1.6 1.6-.4 6 0 1.6.4.4 1.6 0 6-.4 1.6-1.6.4-6 0-1.6-.4-.4-1.6 0-6Z' fill='%23fffaf4'/%3E%3Ccircle cx='30' cy='130' r='2' fill='%23fffaf4'/%3E%3Cpath transform='translate(110 140) rotate(-10) scale(0.8)' d='M0 5-5-.5C-7.5-3-6-6.5-3-6.5-1.6-6.5-.5-5.6 0-4.5.5-5.6 1.6-6.5 3-6.5 6-6.5 7.5-3 5-.5Z' fill='%23fffaf4'/%3E%3Ccircle cx='150' cy='10' r='1.6' fill='%23fffaf4'/%3E%3C/g%3E%3C/svg%3E");
 
   --font-script: 'Dancing Script', 'Brush Script MT', cursive;
   --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
@@ -182,7 +187,7 @@
 
 body {
   margin: 0;
-  background: var(--grain) var(--cream);
+  background: var(--grain), var(--confetti-cream), var(--cream);
   color: var(--plum);
   font-family: var(--font-body);
   font-size: var(--step-0);
@@ -518,7 +523,7 @@ img {
 .statement,
 .footer {
   --bg: var(--pink);
-  background: var(--grain) var(--pink);
+  background: var(--grain), var(--confetti-pink), var(--pink);
 }
 
 .brands,
@@ -785,7 +790,7 @@ img {
 /* Corner drawings, placed on the section box: in the side margin beside the
    content on wide screens, at the very edge below the garland (top corners) or
    in the bottom padding (bottom corners) on narrower ones. */
-:is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br) {
+:is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br, .doodle--bc, .doodle--ml, .doodle--mr) {
   --edge: max(0.25rem, calc((100% - var(--container)) / 2 - var(--size) - 0.75rem));
   position: absolute;
   z-index: 1;
@@ -804,13 +809,33 @@ img {
 }
 
 .doodle--tl,
-.doodle--bl {
+.doodle--bl,
+.doodle--ml {
   left: var(--edge);
 }
 
 .doodle--tr,
-.doodle--br {
+.doodle--br,
+.doodle--mr {
   right: var(--edge);
+}
+
+.doodle--bc {
+  bottom: 1rem;
+  left: calc(50% - var(--size) / 2);
+}
+
+/* Side-margin drawings, at a share of the section's height (--y); only on
+   screens wide enough to leave a margin beside the content (doodle--wide) */
+.doodle--ml,
+.doodle--mr {
+  top: var(--y);
+}
+
+@media (max-width: 1399px) {
+  .doodle--wide {
+    display: none;
+  }
 }
 
 /* A paper clip over the top edge of the box it holds */
@@ -937,6 +962,24 @@ img {
   --depth: 12px;
 }
 
+.hero__deco--ornament {
+  right: -5.5rem;
+  top: 0;
+  --depth: -14px;
+}
+
+.hero__deco--candy {
+  right: -5rem;
+  top: 58%;
+  --depth: 10px;
+}
+
+.hero__deco--cookie {
+  left: -5rem;
+  top: 52%;
+  --depth: -8px;
+}
+
 @media (min-width: 720px) {
   .hero__media {
     padding-bottom: var(--pile);
@@ -988,17 +1031,28 @@ img {
     display: none;
   }
 
+  /* placed on the polaroid, the last thing in the column, so they never
+     depend on how the text above it wraps */
+  .hero > .wrap {
+    --photo-h: calc(0.75 * min(100vw - 2 * var(--gutter), 30rem) + 3rem);
+  }
+
   .hero__deco--sparkle {
     left: auto;
-    right: 0;
-    top: 4.25rem;
+    right: -0.25rem;
+    top: auto;
+    bottom: calc(var(--photo-h) - 2.75rem);
+  }
+
+  .hero__deco--heart {
+    left: -0.25rem;
+    top: auto;
+    bottom: 0.5rem;
   }
 
   .hero__deco--cup {
-    left: auto;
-    right: 0.5rem;
-    /* the photo column under the buttons: its polaroid, frame and the gap above it */
-    bottom: calc(0.75 * min(100vw - 2 * var(--gutter), 30rem) + 6rem);
+    left: calc(50% - 1.75rem);
+    bottom: -1.25rem;
   }
 
   .hero__deco {
@@ -1093,8 +1147,12 @@ img {
   .tour .doodle {
     display: none;
   }
+}
 
-  .section:has(> :is(.doodle--bl, .doodle--br):not(.doodle--extra)) {
+/* Until the side margins are wide enough to hold them, the drawings at the
+   bottom sit in a bottom padding grown to fit */
+@media (max-width: 1399px) {
+  :is(.section, .footer):has(> :is(.doodle--bl, .doodle--br, .doodle--bc):not(.doodle--extra, .doodle--wide)) {
     padding-bottom: calc(clamp(3rem, 6vw, 4rem) + 3.5rem);
   }
 }
@@ -1109,7 +1167,7 @@ img {
     --corner-size: 4rem;
   }
 
-  :is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br) {
+  :is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br, .doodle--bc, .doodle--ml, .doodle--mr) {
     width: min(var(--size), 3.75rem);
   }
 }
