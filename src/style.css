@@ -808,6 +808,47 @@ img {
   --decor-4: var(--cherry);
 }
 
+/* The statement, centred. The word-highlight moment (public/vendor) splits it
+   into words and marks each with .is-on as the scroll reaches it; here a word
+   is written in by appearing, and once "Tân Định" is written a highlighter
+   stroke sweeps under it. Both run back when scrolling up. Without the script
+   the sentence shows whole with the stroke drawn; under reduced motion the
+   moment marks every word at once. These rules outrank the moment's own CSS,
+   which loads later. */
+.statement .mo-wh__text {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.statement strong {
+  color: var(--cherry);
+  background: linear-gradient(var(--butter), var(--butter)) 0 88% / 100% 0.42em no-repeat;
+  padding-inline: 0.08em;
+}
+
+.statement.mo-wh .mo-w {
+  color: var(--plum);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.statement.mo-wh .mo-w.is-on {
+  opacity: 1;
+}
+
+.statement.mo-wh strong .mo-w {
+  color: var(--cherry);
+}
+
+.statement.mo-wh strong {
+  background-size: 0 0.42em;
+  transition: background-size 520ms var(--ease-out) 120ms;
+}
+
+.statement.mo-wh strong:has(.mo-w:last-of-type.is-on) {
+  background-size: 100% 0.42em;
+}
+
 /* The hero's short bunting is strung over the polaroid */
 .hero__photo .garland {
   inset: -3.4rem -0.5rem auto;
@@ -1323,6 +1364,110 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Parallax, "photo slow, text fast". Two layers move against the scroll, both on
+   one view timeline per two-column block (--split, set on the grid, which never
+   moves itself) so neither layer's own shift feeds back into its timing:
+   - from 720px wide, in the brands, benefits and register blocks, the photo frame
+     trails the scroll (8vh down to up) and the text column leads it (8vh up),
+     so the two pass each other at 16vh;
+   - everywhere, the photo also drifts 8% inside its frame. It is enlarged 20%
+     so no edge shows.
+   Requirements only gets the drift inside the frame: its photo and cards stack
+   in a 2x2 grid, where opposite shifts would push them into each other.
+   Only translate moves, so all of it runs on the compositor, with no script.
+   Text columns that are note papers get a plain .parallax wrapper, because the
+   notes' own animations already use translate, rotate and transform.
+   Without scroll timelines, or with reduced motion, nothing moves.
+   The drift shares one animation list with the section reveal's settle, and the
+   second selector outranks the reveal's own rule. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-frame {
+      view-timeline: --photo-frame block;
+    }
+
+    .photo-frame img,
+    .is-revealed:not(.is-instant) .photo-frame[data-reveal='photo'] img {
+      scale: 1.2;
+      animation-name: var(--photo-reveal, none), photo-drift;
+      animation-duration: 1100ms, auto;
+      animation-timing-function: var(--ease-out), linear;
+      animation-delay: var(--reveal-delay, 0ms), 0s;
+      animation-fill-mode: backwards, both;
+      animation-timeline: auto, --photo-frame;
+      animation-range:
+        normal,
+        cover 0% cover 100%;
+    }
+
+    .is-revealed:not(.is-instant) .photo-frame[data-reveal='photo'] img {
+      --photo-reveal: reveal-settle;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
+    .brands__inner,
+    .benefits__inner,
+    .register {
+      view-timeline: --split block;
+    }
+
+    :is(.brands__inner, .benefits__inner, .register) > .photo-frame,
+    .parallax,
+    .register__text {
+      animation: parallax-slow linear both;
+      animation-timeline: --split;
+      animation-range: cover 0% cover 100%;
+    }
+
+    .parallax,
+    .register__text {
+      animation-name: parallax-fast;
+    }
+
+    /* the frame's own reveal (clip-path) stays first in its list */
+    .is-revealed:not(.is-instant) :is(.brands__inner, .benefits__inner, .register) > .photo-frame[data-reveal='photo'] {
+      animation:
+        reveal-uncover 700ms var(--ease-out) var(--reveal-delay, 0ms) backwards,
+        parallax-slow linear both;
+      animation-timeline: auto, --split;
+      animation-range:
+        normal,
+        cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes photo-drift {
+  from {
+    translate: 0 -8%;
+  }
+
+  to {
+    translate: 0 8%;
+  }
+}
+
+@keyframes parallax-slow {
+  from {
+    translate: 0 -8vh;
+  }
+
+  to {
+    translate: 0 8vh;
+  }
+}
+
+@keyframes parallax-fast {
+  from {
+    translate: 0 8vh;
+  }
+
+  to {
+    translate: 0 -8vh;
+  }
 }
 
 .brands__photo img,
