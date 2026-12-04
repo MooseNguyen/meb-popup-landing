@@ -1,6 +1,7 @@
 import './style.css';
 import { setupDoodles, setupGarlands } from './decor';
 import { playHeroEntrance } from './hero-entrance';
+import { setupHeroParallax } from './hero-parallax';
 import { setupReveal } from './reveal';
 import { createZonePicker } from './zone-picker';
 import { setupZoneMap } from './zone-map';
@@ -16,6 +17,11 @@ const MOMENTS_URL = '/vendor/taste-moments/moments.js';
 const heroTitle = document.querySelector<HTMLElement>('.hero__title');
 if (heroTitle) {
   playHeroEntrance(heroTitle);
+}
+
+const hero = document.querySelector<HTMLElement>('.hero');
+if (hero) {
+  setupHeroParallax(hero);
 }
 
 setupGarlands();

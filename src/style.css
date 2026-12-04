@@ -834,22 +834,240 @@ img {
   overflow-x: clip;
 }
 
-/* The hero's drawings are stamped in with the rest of its entrance */
-.m-enter [data-enter] > .doodle {
+/* Hero scrapbook pile: the main polaroid, a second snapshot tucked under its
+   corner, a sticky note and drawings around both columns. Drawings are placed
+   on the hero's .wrap (--size and --tilt come from the markup); the pointer
+   nudges them a few pixels (src/hero-parallax.ts sets --hero-x and --hero-y). */
+.hero > .wrap,
+.hero__media {
+  position: relative;
+}
+
+.hero__media {
+  /* room under the main polaroid for the snapshot and the note */
+  --pile: clamp(7rem, 12vw, 10.5rem);
+  display: grid;
+}
+
+.hero__snap,
+.hero__note,
+.hero__deco {
+  position: absolute;
+  z-index: 2;
+  translate: calc(var(--hero-x, 0) * var(--depth, 6px)) calc(var(--hero-y, 0) * var(--depth, 6px));
+  transition: translate 700ms var(--ease-out);
+}
+
+.hero__snap {
+  left: -4%;
+  top: calc(100% - var(--pile) - 4rem);
+  width: 44%;
+  padding: 0.45rem 0.45rem 1.5rem;
+  rotate: -7deg;
+  --depth: 10px;
+}
+
+.hero__snap::before {
+  width: 56px;
+  height: 18px;
+  top: -9px;
+}
+
+.hero__note {
+  right: 3%;
+  top: calc(100% - var(--pile) + 1.25rem);
+  max-width: 12rem;
+  margin: 0;
+  padding: 0.85rem 1rem 1rem;
+  background: var(--butter);
+  box-shadow: 0 8px 18px -12px rgb(74 44 58 / 0.45);
+  font-family: var(--font-hand);
+  font-size: var(--step-1);
+  line-height: 1.2;
+  color: var(--plum);
+  rotate: 4deg;
+  --depth: -8px;
+}
+
+.hero__deco {
+  z-index: 3;
+  width: var(--size);
+  rotate: var(--tilt);
+}
+
+.hero__deco--balloon {
+  left: calc(50% - 2.5rem);
+  top: -3rem;
+  --depth: 14px;
+}
+
+.hero__deco--heart {
+  left: calc(50% - 3.25rem);
+  top: 46%;
+  --depth: -10px;
+}
+
+.hero__deco--cup {
+  left: calc(50% - 4rem);
+  bottom: 1.5rem;
+  --depth: 8px;
+}
+
+.hero__deco--sparkle {
+  left: -5.5rem;
+  bottom: -0.5rem;
+  --depth: -12px;
+}
+
+.hero__deco--tag {
+  right: -1.5rem;
+  top: 22%;
+  --depth: 10px;
+}
+
+.hero__deco--gift {
+  left: 70%;
+  bottom: 0;
+  --depth: -6px;
+}
+
+.hero__deco--star {
+  left: -5rem;
+  top: 12%;
+  --depth: 12px;
+}
+
+@media (min-width: 720px) {
+  .hero__media {
+    padding-bottom: var(--pile);
+  }
+}
+
+/* Short laptop screens: a smaller pile, so the hero still fits one screen */
+@media (min-width: 720px) and (max-height: 820px) {
+  .hero__media {
+    --pile: clamp(5rem, 8vw, 7rem);
+  }
+}
+
+/* No side margins: the drawings meant for them go */
+@media (max-width: 1199px) {
+  .hero__deco--star {
+    display: none;
+  }
+
+  .hero__deco--sparkle {
+    left: calc(50% - 4.5rem);
+    bottom: auto;
+    top: 18%;
+  }
+}
+
+/* Tablets: the text column is narrow and tall, so the drawings between the
+   columns move to the empty space under the pile */
+@media (min-width: 720px) and (max-width: 959px) {
+  .hero__deco--heart {
+    left: 62%;
+    top: auto;
+    bottom: 16%;
+  }
+
+  .hero__deco--sparkle {
+    left: auto;
+    right: 4%;
+    top: auto;
+    bottom: 22%;
+  }
+}
+
+/* Phones: one column, no room for the pile; the cup sits beside the buttons
+   and the sparkle beside the subtitle */
+@media (max-width: 719px) {
+  .hero__snap,
+  .hero__note {
+    display: none;
+  }
+
+  .hero__deco--sparkle {
+    left: auto;
+    right: 0;
+    top: 4.25rem;
+  }
+
+  .hero__deco--cup {
+    left: auto;
+    right: 0.5rem;
+    /* the photo column under the buttons: its polaroid, frame and the gap above it */
+    bottom: calc(0.75 * min(100vw - 2 * var(--gutter), 30rem) + 6rem);
+  }
+
+  .hero__deco {
+    width: min(var(--size), 3.5rem);
+  }
+}
+
+/* Entrance: the snapshot drops onto the pile after the main photo, the note
+   sticks on, then the drawings are stamped one after another */
+@keyframes enter-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-48px) rotate(-10deg);
+  }
+}
+
+.m-enter [data-enter] .hero__snap {
+  animation: enter-drop 700ms var(--ease-out) 450ms both;
+}
+
+.m-enter [data-enter] .hero__note {
+  animation: enter-stamp 480ms var(--ease-out) 800ms both;
+}
+
+.m-enter [data-enter] .hero__deco {
   animation: enter-stamp 480ms var(--ease-out) 900ms both;
 }
 
-.m-enter [data-enter] > .doodle--extra {
-  animation-delay: 1000ms;
+.m-enter [data-enter] .hero__deco:nth-of-type(2) {
+  animation-delay: 980ms;
+}
+
+.m-enter [data-enter] .hero__deco:nth-of-type(3) {
+  animation-delay: 1060ms;
+}
+
+.m-enter [data-enter] .hero__deco:nth-of-type(4) {
+  animation-delay: 1140ms;
+}
+
+.m-enter [data-enter] .hero__deco:nth-of-type(5) {
+  animation-delay: 1220ms;
+}
+
+.m-enter [data-enter] .hero__deco:nth-of-type(6) {
+  animation-delay: 1300ms;
+}
+
+.m-enter [data-enter] .hero__deco:nth-of-type(7) {
+  animation-delay: 1380ms;
 }
 
 /* Drawings that sit inside the content (kept from the first design) */
+.paper-sheet {
+  --corner-inset: clamp(0.5rem, 3vw, 2rem);
+  --corner-size: clamp(4.5rem, 10vw, 7.5rem);
+}
+
 .doodle--corner {
   position: absolute;
-  right: clamp(0.5rem, 3vw, 2rem);
+  right: var(--corner-inset);
   top: clamp(-2.5rem, -3vw, -1rem);
-  width: clamp(4.5rem, 10vw, 7.5rem);
+  width: var(--corner-size);
   rotate: 6deg;
+}
+
+/* the heading wraps before it reaches the drawing on the sheet's corner */
+.paper-sheet:has(> .doodle--corner) > h2 {
+  padding-right: max(0px, calc(var(--corner-inset) + var(--corner-size) - clamp(1.5rem, 4vw, 2.5rem)));
 }
 
 .doodle--inline {
@@ -860,8 +1078,9 @@ img {
   rotate: -8deg;
 }
 
-/* on the summary's side, clear of its text */
-.zone-explorer > .doodle--clip {
+/* on the right-hand side, clear of the text at the start of the box */
+.zone-explorer > .doodle--clip,
+.note-card > .doodle--clip {
   left: auto;
   right: 1.25rem;
 }
@@ -880,16 +1099,14 @@ img {
   }
 }
 
-/* Phones keep one corner drawing per section, smaller; the hero has its
-   polaroid, bunting and sticker already */
+/* Phones keep one corner drawing per section, smaller */
 @media (max-width: 719px) {
-  .doodle--extra,
-  .hero > .doodle {
+  .doodle--extra {
     display: none;
   }
 
-  .doodle--corner {
-    width: 4rem;
+  .paper-sheet {
+    --corner-size: 4rem;
   }
 
   :is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br) {

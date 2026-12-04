@@ -206,10 +206,10 @@ test.describe('decoration', () => {
     await expect(balloon.locator('img')).toHaveCSS('animation-play-state', 'paused');
   });
 
-  test('phones keep one corner drawing per section', async ({ page, isMobile }) => {
+  test('phones keep one corner drawing per section and two in the hero', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'mobile only');
     await page.goto('/');
-    const perSection = await page.evaluate(() =>
+    const [hero, ...sections] = await page.evaluate(() =>
       [...document.querySelectorAll('main > section, body > footer')].map(
         (section) =>
           [...section.querySelectorAll('.doodle:not(.doodle--inline, .doodle--corner)')].filter(
@@ -217,7 +217,35 @@ test.describe('decoration', () => {
           ).length,
       ),
     );
-    expect(Math.max(...perSection)).toBeLessThanOrEqual(1);
+    expect(hero).toBe(2);
+    expect(Math.max(...sections)).toBeLessThanOrEqual(1);
+    await expect(page.locator('.hero__snap')).toBeHidden();
+  });
+
+  test('the hero pile drifts with the mouse pointer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'needs a mouse');
+    await page.goto('/');
+    await expect(page.locator('.hero__snap img')).toBeVisible();
+    // the scripts have run (the section reveal marks the page when it is ready)
+    await expect(page.locator('html')).toHaveClass(/reveal-ready/);
+    const balloon = page.locator('.hero__deco--balloon');
+    const box = await page.locator('.hero').boundingBox();
+    if (!box) throw new Error('the hero has no box');
+    await page.mouse.move(box.x + box.width - 10, box.y + 400);
+    await expect.poll(() => balloon.evaluate((el) => getComputedStyle(el).translate)).not.toMatch(/^(none|0px)$/);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
+    await expect.poll(() => balloon.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px)$/);
+  });
+
+  test('the hero pile stays put under reduced motion', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'needs a mouse');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const box = await page.locator('.hero').boundingBox();
+    if (!box) throw new Error('the hero has no box');
+    await page.mouse.move(box.x + box.width - 10, box.y + 400);
+    await expect(page.locator('.hero')).not.toHaveAttribute('style', /--hero-x/);
+    await expect(page.locator('.hero__deco--balloon img')).toHaveCSS('animation-name', 'none');
   });
 
   test('drawings in the side margins never widen the page', async ({ page }) => {
