@@ -14,6 +14,15 @@ import {
   type ZoneTile,
 } from './layout';
 
+// Thrown when WebGL exists but the GPU cannot compile the scene's shaders, so
+// the caller can show the photo fallback instead of an empty canvas.
+export class ZoneSceneUnsupportedError extends Error {
+  constructor() {
+    super('WebGL shaders failed to compile');
+    this.name = 'ZoneSceneUnsupportedError';
+  }
+}
+
 export type ZoneScene = {
   highlight(id: ZoneId | null): void;
   dispose(): void;
@@ -45,10 +54,22 @@ const DRAG_SPEED = 0.008;
 const TAP_TOLERANCE_PX = 6;
 const TILE_HEIGHT = 0.16;
 const SELECTED_LIFT = 0.22;
+// Nudges the camera toward the side of the building the selected tile is on.
+const NUDGE_PER_UNIT_X = THREE.MathUtils.degToRad(4.5);
+
+// One-time intro when the map first comes into view: the upper floor drops
+// into place while the tiles pop up one by one. Skipped under reduced motion.
+const INTRO_DROP = 4;
+const INTRO_DROP_MS = 800;
+const INTRO_TILE_DELAY_MS = 200;
+const INTRO_TILE_STAGGER_MS = 70;
+const INTRO_TILE_MS = 450;
+const INTRO_VISIBLE_RATIO = 0.4;
 
 type TileEntry = {
   tile: ZoneTile;
   mesh: THREE.Mesh<THREE.BoxGeometry, THREE.MeshToonMaterial>;
+  label: CSS2DObject;
   baseY: number;
   lift: number;
 };
@@ -57,6 +78,10 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(COLORS.paper);
+  let shaderFailed = false;
+  renderer.debug.onShaderError = () => {
+    shaderFailed = true;
+  };
   container.append(renderer.domElement);
 
   const labelRenderer = new CSS2DRenderer();
@@ -83,7 +108,18 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
   const outlineMaterial = new THREE.LineBasicMaterial({ color: COLORS.plum });
   disposables.push(outlineMaterial);
 
-  function addBlock(rect: Rect, y: number, height: number, material: THREE.Material, outlined = true): THREE.Mesh {
+  // Everything on the upper floor hangs from one group so the intro can drop it in.
+  const upperFloor = new THREE.Group();
+  scene.add(upperFloor);
+
+  function addBlock(
+    rect: Rect,
+    y: number,
+    height: number,
+    material: THREE.Material,
+    outlined = true,
+    parent: THREE.Object3D = scene,
+  ): THREE.Mesh {
     const geometry = new THREE.BoxGeometry(rect.x2 - rect.x1, height, rect.z2 - rect.z1);
     disposables.push(geometry);
     const mesh = new THREE.Mesh(geometry, material);
@@ -93,16 +129,16 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
       disposables.push(edges);
       mesh.add(new THREE.LineSegments(edges, outlineMaterial));
     }
-    scene.add(mesh);
+    parent.add(mesh);
     return mesh;
   }
 
   // Building shell
   const paperMaterial = toon(COLORS.paper);
   addBlock(GROUND_SLAB, GROUND_Y - 0.35, 0.35, paperMaterial);
-  addBlock(UPPER_SLAB, UPPER_Y - 0.3, 0.3, paperMaterial);
+  addBlock(UPPER_SLAB, UPPER_Y - 0.3, 0.3, paperMaterial, true, upperFloor);
   addBlock({ x1: -4, x2: 4, z1: -6.2, z2: -6 }, GROUND_Y, 1.1, paperMaterial);
-  addBlock({ x1: -4, x2: 4, z1: -6.2, z2: -6 }, UPPER_Y, 1.1, paperMaterial);
+  addBlock({ x1: -4, x2: 4, z1: -6.2, z2: -6 }, UPPER_Y, 1.1, paperMaterial, true, upperFloor);
   addBlock({ x1: -4.2, x2: -4, z1: -6.2, z2: 7 }, GROUND_Y, 0.6, paperMaterial);
 
   const glassMaterial = new THREE.MeshBasicMaterial({ color: COLORS.glass, transparent: true, opacity: 0.45 });
@@ -138,7 +174,8 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
   // Interactive zone tiles
   const tiles: TileEntry[] = ZONE_TILES.map((tile) => {
     const material = toon(COLORS.area[tile.area]);
-    const mesh = addBlock(tile.rect, tile.floorY, TILE_HEIGHT, material) as TileEntry['mesh'];
+    const parent = tile.floorY === UPPER_Y ? upperFloor : scene;
+    const mesh = addBlock(tile.rect, tile.floorY, TILE_HEIGHT, material, true, parent) as TileEntry['mesh'];
     mesh.userData.zoneId = tile.id;
     addRack(mesh, outlineMaterial, disposables);
 
@@ -149,7 +186,7 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
     labelObject.position.set(0, 1.5, 0);
     mesh.add(labelObject);
 
-    return { tile, mesh, baseY: mesh.position.y, lift: 0 };
+    return { tile, mesh, label: labelObject, baseY: mesh.position.y, lift: 0 };
   });
   const tileMeshes = tiles.map((entry) => entry.mesh);
 
@@ -158,6 +195,27 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
   let hoveredId: ZoneId | null = null;
   let azimuth = BASE_AZIMUTH;
   let targetAzimuth = BASE_AZIMUTH;
+
+  // Intro state: 'waiting' holds the start pose until the map is in view.
+  let intro: 'waiting' | 'running' | 'done' = options.reducedMotion ? 'done' : 'waiting';
+  let introStart = 0;
+
+  function applyIntro(elapsed: number): boolean {
+    const drop = easeOutCubic(clamp01(elapsed / INTRO_DROP_MS));
+    upperFloor.position.y = INTRO_DROP * (1 - drop);
+    let running = drop < 1;
+    tiles.forEach((entry, index) => {
+      const start = INTRO_TILE_DELAY_MS + index * INTRO_TILE_STAGGER_MS;
+      const progress = clamp01((elapsed - start) / INTRO_TILE_MS);
+      // A zero scale makes the matrix singular, which breaks raycasting.
+      entry.mesh.scale.setScalar(Math.max(easeOutBack(progress), 0.001));
+      entry.label.visible = progress > 0.6;
+      if (progress < 1) running = true;
+    });
+    return running;
+  }
+
+  if (intro === 'waiting') applyIntro(0);
 
   function placeCamera(): void {
     const horizontal = Math.cos(ELEVATION) * CAMERA_DISTANCE;
@@ -205,6 +263,12 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
     const ease = options.reducedMotion ? 1 : 1 - Math.exp(-delta * 10);
 
     let moving = false;
+    if (intro === 'running') {
+      if (!introStart) introStart = time;
+      if (applyIntro(time - introStart)) moving = true;
+      else intro = 'done';
+    }
+
     azimuth += (targetAzimuth - azimuth) * ease;
     if (Math.abs(targetAzimuth - azimuth) > 0.0005) moving = true;
     else azimuth = targetAzimuth;
@@ -317,13 +381,33 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
 
+  const introObserver = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      introObserver.disconnect();
+      intro = 'running';
+      requestRender();
+    },
+    { threshold: INTRO_VISIBLE_RATIO },
+  );
+  if (intro === 'waiting') introObserver.observe(container);
+
   placeCamera();
   resize();
 
-  return {
+  const scene3d: ZoneScene = {
     highlight(id) {
       selectedId = id;
       applyTileColors();
+      const tile = tiles.find((entry) => entry.tile.id === id)?.tile;
+      if (tile && !options.reducedMotion && !dragging) {
+        const centerX = (tile.rect.x1 + tile.rect.x2) / 2;
+        targetAzimuth = THREE.MathUtils.clamp(
+          BASE_AZIMUTH + centerX * NUDGE_PER_UNIT_X,
+          BASE_AZIMUTH - AZIMUTH_LIMIT,
+          BASE_AZIMUTH + AZIMUTH_LIMIT,
+        );
+      }
       requestRender();
     },
     dispose() {
@@ -331,6 +415,7 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
       disposed = true;
       renderer.setAnimationLoop(null);
       resizeObserver.disconnect();
+      introObserver.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
@@ -342,6 +427,28 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
       labelRenderer.domElement.remove();
     },
   };
+
+  // Shader errors surface on the first draw, so draw once before handing over.
+  renderer.render(scene, camera);
+  if (shaderFailed) {
+    scene3d.dispose();
+    throw new ZoneSceneUnsupportedError();
+  }
+  return scene3d;
+}
+
+function clamp01(value: number): number {
+  return Math.min(Math.max(value, 0), 1);
+}
+
+function easeOutCubic(t: number): number {
+  return 1 - (1 - t) ** 3;
+}
+
+// Overshoots a little before settling, so each tile "pops" into place.
+function easeOutBack(t: number): number {
+  const overshoot = 1.4;
+  return 1 + (overshoot + 1) * (t - 1) ** 3 + overshoot * (t - 1) ** 2;
 }
 
 function createToonGradient(): THREE.DataTexture {

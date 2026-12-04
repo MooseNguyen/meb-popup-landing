@@ -14,8 +14,8 @@ const ZONE_PRICES = {
 test.describe('content', () => {
   test('shows the event essentials and every zone price', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'The Holiday Edit' })).toBeVisible();
-    await expect(page.getByText('15, 16 và 17 tháng 1, 2027')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^The Holiday Edit/ })).toBeVisible();
+    await expect(page.getByText('Thứ Sáu 15 đến Chủ nhật 17, tháng 1 năm 2027')).toBeVisible();
     await expect(page.getByText('5 Trần Quý Khoách, P. Tân Định, TP.HCM')).toBeVisible();
 
     for (const [zone, price] of Object.entries(ZONE_PRICES)) {
@@ -45,6 +45,80 @@ test.describe('content', () => {
     const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
     const event = JSON.parse(jsonLd ?? '{}') as { '@type'?: string; startDate?: string; endDate?: string };
     expect(event).toMatchObject({ '@type': 'Event', startDate: '2027-01-15', endDate: '2027-01-17' });
+  });
+});
+
+test.describe('motion', () => {
+  test('the hero entrance plays once and leaves the heading as it was', async ({ page }) => {
+    await page.goto('/');
+    const title = page.locator('.hero__title');
+    await expect(title).toHaveCSS('opacity', '1');
+    await expect(title.locator('.word')).toHaveCount(0, { timeout: 5_000 });
+    await expect(title).toHaveText('The Holiday Edit Pop-up tuyển khoảng 30 local brand');
+  });
+
+  test('both scroll moments mount', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '2');
+    await expect(page.locator('[data-moment][data-moment-failed]')).toHaveCount(0);
+  });
+
+  test('the pinned tour starts at the top of its section, with no empty screen above it', async ({ page }) => {
+    await page.goto('/');
+    const tour = page.locator('[data-moment="photo-chapters"]');
+    await expect(tour).toHaveClass(/is-live/);
+
+    await tour.evaluate((section) => window.scrollTo(0, (section as HTMLElement).offsetTop));
+    const top = await tour.locator('.mo-ph').evaluate((box) => box.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThanOrEqual(1);
+  });
+
+  test('reduced motion shows every chapter and the whole statement at rest', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/m-enter/);
+    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '2');
+
+    const tour = page.locator('[data-moment="photo-chapters"]');
+    await expect(tour).not.toHaveClass(/is-live/);
+    for (const name of ['Phòng kính mặt trước', 'Sân giếng trời', 'Sảnh trong', 'Phòng lounge trên lầu']) {
+      await expect(tour.getByRole('heading', { level: 3, name })).toBeVisible();
+    }
+
+    const words = page.locator('[data-moment="word-highlight"] .mo-w');
+    expect(await words.count()).toBeGreaterThan(10);
+    await expect(page.locator('[data-moment="word-highlight"] .mo-w:not(.is-on)')).toHaveCount(0);
+  });
+});
+
+test.describe('decoration', () => {
+  test('uses the handwritten faces for title, headings and reading text', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('h1')).toHaveCSS('font-family', /^"Dancing Script"/);
+    await expect(page.locator('h2').first()).toHaveCSS('font-family', /^"Patrick Hand"/);
+    await expect(page.locator('body')).toHaveCSS('font-family', /^Mali/);
+  });
+
+  test('garlands are drawn but hidden from assistive technology', async ({ page }) => {
+    await page.goto('/');
+    const garlands = page.locator('[data-garland]');
+    expect(await garlands.count()).toBeGreaterThanOrEqual(8);
+    for (const garland of await garlands.all()) {
+      await expect(garland).toHaveAttribute('aria-hidden', 'true');
+      await expect(garland.locator('svg')).toHaveCount(1);
+    }
+    for (const doodle of await page.locator('img.doodle').all()) {
+      await expect(doodle).toHaveAttribute('alt', '');
+    }
+    await expect(page.getByRole('heading', { level: 2, name: 'Đăng ký giữ chỗ', exact: true })).toBeVisible();
+  });
+
+  test('garlands stand still under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const item = page.locator('.zones .garland__item').first();
+    await item.scrollIntoViewIfNeeded();
+    await expect(item).toHaveCSS('animation-name', 'none');
   });
 });
 
@@ -91,6 +165,28 @@ test.describe('zone picker', () => {
 
     await page.locator('button[data-zone="B1"]').click();
     await expect(page.locator('[data-zone-summary]')).toContainText('B1');
+  });
+});
+
+test.describe('zone map shader failure', () => {
+  test('falls back to a photo when the GPU cannot compile the shaders', async ({ page }) => {
+    await page.addInitScript(() => {
+      const LINK_STATUS = 0x8b82;
+      for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+        const original = proto.getProgramParameter;
+        proto.getProgramParameter = function (this: WebGLRenderingContext, program: WebGLProgram, name: number) {
+          if (name === LINK_STATUS) return false;
+          return original.call(this, program, name) as unknown;
+        } as typeof original;
+      }
+    });
+    await page.goto('/');
+    const map = page.locator('.zone-map');
+    await map.scrollIntoViewIfNeeded();
+
+    await expect(map).toHaveAttribute('data-state', 'fallback', { timeout: 15_000 });
+    await expect(map.locator('img')).toBeVisible();
+    await expect(map.locator('canvas')).toHaveCount(0);
   });
 });
 

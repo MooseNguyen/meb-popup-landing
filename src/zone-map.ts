@@ -59,12 +59,21 @@ export function setupZoneMap(root: HTMLElement, picker: ZonePicker): void {
     }
     setState('loading', 'Đang dựng sơ đồ…');
     try {
-      const { createZoneScene } = await import('./scene/zone-scene');
+      const { createZoneScene, ZoneSceneUnsupportedError } = await import('./scene/zone-scene');
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const scene = createZoneScene(stage!, {
-        reducedMotion,
-        onSelect: (id) => picker.select(id),
-      });
+      let scene;
+      try {
+        scene = createZoneScene(stage!, {
+          reducedMotion,
+          onSelect: (id) => picker.select(id),
+        });
+      } catch (error) {
+        if (error instanceof ZoneSceneUnsupportedError) {
+          showFallback();
+          return;
+        }
+        throw error;
+      }
       highlight = scene.highlight;
       scene.highlight(currentZone);
       setState('ready');

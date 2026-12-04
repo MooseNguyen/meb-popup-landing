@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none" stroke="#4a2c3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Round table with a small display: a candle, a stack of notebooks and a vase. Replace this file to change the drawing. -->
+  <ellipse cx="80" cy="64" rx="66" ry="14" fill="#fffaf4"/>
+  <path d="M14 64 L14 70 C14 78 146 78 146 70 L146 64"/>
+  <path d="M80 78 L80 118 M56 124 L104 124 M80 118 L60 124 M80 118 L100 124"/>
+  <rect x="34" y="40" width="16" height="22" rx="2" fill="#eeb9c6"/>
+  <path d="M42 40 L42 33 M42 24 C38 28 40 32 42 33 C44 32 46 28 42 24 Z" fill="#f7e3a1"/>
+  <rect x="62" y="52" width="34" height="8" rx="1" fill="#a9cbe8"/>
+  <rect x="65" y="44" width="30" height="8" rx="1" fill="#f7e3a1"/>
+  <path d="M112 62 C104 56 106 44 112 40 L120 40 C126 44 128 56 120 62 Z" fill="#9cc5a1"/>
+  <path d="M116 40 L116 26 M116 32 L108 22 M116 30 L124 20"/>
+</svg>

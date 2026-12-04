@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#4a2c3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Hand-drawn star with two sparkles. Replace this file to change the drawing. -->
+  <path d="M50 10 L60 38 L90 39 L66 57 L75 86 L50 69 L25 86 L34 57 L10 39 L40 38 Z" fill="#f7e3a1"/>
+  <path d="M84 8 L84 22 M77 15 L91 15 M14 74 L14 86 M8 80 L20 80" fill="none"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="#c2264b" stroke="#4a2c3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Ribbon bow. Replace this file to change the drawing. -->
+  <path d="M60 40 C40 10 8 12 10 36 C12 56 40 52 60 40 Z"/>
+  <path d="M60 40 C80 10 112 12 110 36 C108 56 80 52 60 40 Z"/>
+  <path d="M56 44 C48 64 40 78 30 94 L44 88 L50 98 C56 76 60 60 62 46 Z"/>
+  <path d="M64 44 C72 64 80 78 90 94 L76 88 L70 98 C64 76 60 60 58 46 Z"/>
+  <ellipse cx="60" cy="41" rx="9" ry="8"/>
+  <path d="M30 30 C34 26 40 26 44 30 M90 30 C86 26 80 26 76 30" fill="none" stroke="#fffaf4"/>
+</svg>

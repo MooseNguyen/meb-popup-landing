@@ -1,3 +1,5 @@
 dist
 public/images
 package-lock.json
+public/vendor
+.taste-skill
