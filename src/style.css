@@ -143,6 +143,7 @@
   --measure: 62ch;
   --radius-paper: 6px;
   --radius-note: 14px;
+  --radius-sheet: clamp(1.25rem, 3vw, 2rem);
   --radius-pill: 999px;
   --topbar-h: 4.25rem;
 
@@ -529,6 +530,80 @@ img {
 .brands,
 .benefits {
   background: var(--cream) url('/grounds/gingham.webp') 0 0 / var(--tile);
+}
+
+/* Sections open out as they arrive: each one comes in framed, with a margin
+   on each side and rounded corners, and the frame widens to the full screen over
+   its first 70vh of scrolling (its own view timeline). The margins are two
+   curtains in the page's ground (::before, ::after) that slide out sideways:
+   only their translate moves, so it runs on the compositor (a clip-path on the
+   section measured three times the raster work). Their rounded inner corners are
+   a fixed mask. Cream sections get pink curtains so the frame shows. Without
+   scroll timelines, or with reduced motion, sections arrive at full width. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > section + section,
+    .footer {
+      --curtain: var(--cream) url('/grounds/cream.webp') 0 0 / var(--tile);
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .zones,
+    .requirements {
+      --curtain: var(--pink) url('/grounds/pink.webp') 0 0 / var(--tile);
+    }
+
+    :is(main > section + section, .footer)::before,
+    :is(main > section + section, .footer)::after {
+      --r: var(--radius-sheet);
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 3;
+      width: calc(4% + var(--r));
+      pointer-events: none;
+      background: var(--curtain);
+      /* at rest the curtains are out; they are drawn in only during the range */
+      translate: var(--out) 0;
+      animation: curtain-out linear none;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70vh;
+    }
+
+    :is(main > section + section, .footer)::before {
+      left: 0;
+      --out: -100%;
+      mask:
+        linear-gradient(#000, #000) left / calc(100% - var(--r)) 100% no-repeat,
+        radial-gradient(circle at 100% 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) right top / var(--r) var(--r)
+          no-repeat,
+        radial-gradient(circle at 100% 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) right bottom / var(--r) var(--r)
+          no-repeat;
+    }
+
+    :is(main > section + section, .footer)::after {
+      right: 0;
+      --out: 100%;
+      mask:
+        linear-gradient(#000, #000) right / calc(100% - var(--r)) 100% no-repeat,
+        radial-gradient(circle at 0 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) left top / var(--r) var(--r)
+          no-repeat,
+        radial-gradient(circle at 0 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) left bottom / var(--r) var(--r)
+          no-repeat;
+    }
+  }
+}
+
+@keyframes curtain-out {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: var(--out) 0;
+  }
 }
 
 .paper-sheet {

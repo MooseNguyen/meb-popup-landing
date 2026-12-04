@@ -108,6 +108,26 @@ test.describe('motion', () => {
     await expect.poll(drift).toBeGreaterThan(entering);
   });
 
+  test('a section opens out to full width as it comes up the screen', async ({ page }) => {
+    await page.goto('/');
+    const zones = page.locator('.zones');
+    // The left curtain's slide, as a percentage of its own width: 0 covers the edge, -100 is fully out
+    const curtain = () =>
+      zones.evaluate((section) => parseFloat(getComputedStyle(section, '::before').translate.split(' ')[0] ?? '0'));
+    await zones.evaluate((section) => scrollTo(0, (section as HTMLElement).offsetTop - innerHeight + 20));
+    await expect.poll(curtain).toBeGreaterThan(-20);
+    await zones.evaluate((section) => scrollTo(0, (section as HTMLElement).offsetTop));
+    await expect.poll(curtain).toBeLessThanOrEqual(-99);
+  });
+
+  test('reduced motion draws no curtains: every section is full width from the start', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    for (const section of await page.locator('main > section + section, .footer').all()) {
+      expect(await section.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
+    }
+  });
+
   test('the pinned tour starts at the top of its section, with no empty screen above it', async ({ page }) => {
     await page.goto('/');
     const tour = page.locator('[data-tour]');
