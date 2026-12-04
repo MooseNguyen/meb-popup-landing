@@ -108,23 +108,40 @@ test.describe('motion', () => {
     await expect.poll(drift).toBeGreaterThan(entering);
   });
 
-  test('a section opens out to full width as it comes up the screen', async ({ page }) => {
+  test('on a wide screen the text column outruns the photo beside it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'wide screens only: on a phone only the photo drifts in its frame');
     await page.goto('/');
-    const zones = page.locator('.zones');
-    // The left curtain's slide, as a percentage of its own width: 0 covers the edge, -100 is fully out
-    const curtain = () =>
-      zones.evaluate((section) => parseFloat(getComputedStyle(section, '::before').translate.split(' ')[0] ?? '0'));
-    await zones.evaluate((section) => scrollTo(0, (section as HTMLElement).offsetTop - innerHeight + 20));
-    await expect.poll(curtain).toBeGreaterThan(-20);
-    await zones.evaluate((section) => scrollTo(0, (section as HTMLElement).offsetTop));
-    await expect.poll(curtain).toBeLessThanOrEqual(-99);
+    const inner = page.locator('.brands__inner');
+    // How far the text column sits above the photo frame; it grows as the text leads and the photo trails
+    const lead = () =>
+      inner.evaluate((grid) => {
+        const text = grid.querySelector('.parallax')!.getBoundingClientRect();
+        const photo = grid.querySelector('.photo-frame')!.getBoundingClientRect();
+        return photo.top - text.top;
+      });
+    // From the grid's top touching the bottom edge to its bottom touching the top edge
+    await inner.evaluate((grid) => scrollTo(0, grid.getBoundingClientRect().top + scrollY - innerHeight + 2));
+    const entering = await lead();
+    await inner.evaluate((grid) => scrollTo(0, grid.getBoundingClientRect().bottom + scrollY - 2));
+    // Each layer moves 16vh the other way over the crossing, so they pass each other by 32vh
+    const passed = await page.evaluate(() => innerHeight * 0.3);
+    await expect.poll(async () => (await lead()) - entering).toBeGreaterThan(passed);
   });
 
-  test('reduced motion draws no curtains: every section is full width from the start', async ({ page }) => {
+  test('on a phone the text stands still while the photo drifts', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobile only');
+    await page.goto('/');
+    await page.locator('.brands').evaluate((section) => section.scrollIntoView({ block: 'start' }));
+    await expect(page.locator('.brands .parallax')).toHaveCSS('translate', 'none');
+    await expect(page.locator('.brands__photo')).toHaveCSS('translate', 'none');
+  });
+
+  test('reduced motion keeps the text columns and photo frames still', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    for (const section of await page.locator('main > section + section, .footer').all()) {
-      expect(await section.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
+    for (const layer of await page.locator('.parallax, .register__text, .photo-frame').all()) {
+      await layer.scrollIntoViewIfNeeded();
+      await expect(layer).toHaveCSS('translate', 'none');
     }
   });
 

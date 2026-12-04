@@ -27,6 +27,10 @@ export function setupTourStack(section: HTMLElement): void {
 
   const live = matchMedia(LIVE_QUERY);
   let frame = 0;
+  // The last state written: the scroll listener runs on the whole page, and away
+  // from the tour the step is pinned at 0 or the end, so most frames write nothing
+  let lastStep = -1;
+  let lastHeight = 0;
 
   const render = (): void => {
     frame = 0;
@@ -35,6 +39,9 @@ export function setupTourStack(section: HTMLElement): void {
     const progress = travel > 0 ? clamp01(-rect.top / travel) : 0;
     // 0 at the first photo, chapters.length - 1 once the last one has landed
     const step = Math.min(progress * (chapters.length - 1 + END_HOLD), chapters.length - 1);
+    if (step === lastStep && window.innerHeight === lastHeight) return;
+    lastStep = step;
+    lastHeight = window.innerHeight;
 
     let active = 0;
     photos.forEach((photo, index) => {
@@ -64,6 +71,7 @@ export function setupTourStack(section: HTMLElement): void {
     }
     window.removeEventListener('scroll', requestRender);
     window.removeEventListener('resize', requestRender);
+    lastStep = -1;
     for (const photo of photos) photo?.style.removeProperty('--drop-y');
     for (const photo of photos) photo?.style.removeProperty('--drop-turn');
     for (const chapter of chapters) chapter.classList.remove('is-on');
