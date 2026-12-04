@@ -206,6 +206,32 @@ test.describe('decoration', () => {
     await expect(balloon.locator('img')).toHaveCSS('animation-play-state', 'paused');
   });
 
+  test('note cards float only while they are on screen', async ({ page }) => {
+    await page.goto('/');
+    const sheet = page.locator('.benefits .note');
+    const floatState = () =>
+      sheet.evaluate(
+        (note) => note.getAnimations().find((a) => (a as CSSAnimation).animationName === 'note-float')?.playState,
+      );
+    await expect(sheet).not.toHaveAttribute('data-decor-live');
+    expect(await floatState()).toBe('paused');
+    await sheet.scrollIntoViewIfNeeded();
+    await expect(sheet).toHaveAttribute('data-decor-live');
+    await expect.poll(floatState).toBe('running');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(sheet).not.toHaveAttribute('data-decor-live');
+    await expect.poll(floatState).toBe('paused');
+  });
+
+  test('note cards stand still under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    for (const note of await page.locator('.note').all()) {
+      await note.scrollIntoViewIfNeeded();
+      await expect(note).toHaveCSS('animation-name', 'none');
+    }
+  });
+
   test('phones show three drawings in every section but the tour', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'mobile only');
     await page.goto('/');
@@ -225,11 +251,16 @@ test.describe('decoration', () => {
   test('no drawing covers text', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveClass(/reveal-ready/);
-    // the hero's drawings are measured where they rest, after their entrance
+    // the hero's drawings are measured where they rest, after their entrance;
+    // loops and scroll-linked motion (the note cards' settle) never finish on their own
     await page.waitForFunction(() =>
       document.getAnimations().every((animation) => {
         const timing = animation.effect?.getTiming();
-        return animation.playState !== 'running' || timing?.iterations === Infinity;
+        return (
+          animation.playState !== 'running' ||
+          timing?.iterations === Infinity ||
+          !(animation.timeline instanceof DocumentTimeline)
+        );
       }),
     );
     expect(await page.evaluate(drawingsOverText)).toEqual([]);

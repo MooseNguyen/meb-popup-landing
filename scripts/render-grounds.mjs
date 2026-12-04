@@ -71,6 +71,11 @@ const GROUNDS = {
   pink: [COLORS.pink, CONFETTI_PINK],
   gingham: [COLORS.cream, GINGHAM],
   paper: [COLORS.paper, ''],
+  // Pastel note papers for the cards (sheets, note cards, zone rows)
+  'note-blush': ['#fde4ea', ''],
+  'note-butter': ['#fdf0c4', ''],
+  'note-mint': ['#dcefe0', ''],
+  'note-blue': ['#dfeaf7', ''],
 };
 
 await mkdir(OUTPUT_DIR, { recursive: true });

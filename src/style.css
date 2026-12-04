@@ -106,6 +106,12 @@
   --baby-blue: #a9cbe8;
   --mint: #9cc5a1;
 
+  /* Pastel note papers (cards); plum text stays above 7:1 on each */
+  --note-blush: #fde4ea;
+  --note-butter: #fdf0c4;
+  --note-mint: #dcefe0;
+  --note-blue: #dfeaf7;
+
   /* Garland colours (src/decor.ts); a section may override them */
   --decor-1: var(--cherry);
   --decor-2: var(--pink-deep);
@@ -136,6 +142,7 @@
   --wrap: calc(var(--container) + 2 * var(--gutter));
   --measure: 62ch;
   --radius-paper: 6px;
+  --radius-note: 14px;
   --radius-pill: 999px;
   --topbar-h: 4.25rem;
 
@@ -532,6 +539,90 @@ img {
   box-shadow:
     0 1px 2px rgb(74 44 58 / 0.14),
     0 14px 30px -18px rgb(74 44 58 / 0.4);
+}
+
+/* Pastel note papers: the sheets and note cards, each a colour of its own with
+   the paper grain baked in (scripts/render-grounds.mjs). Markup picks the
+   colour (note--*) and the resting tilt (--note-tilt). */
+.note {
+  --note-tilt: 0deg;
+  border-radius: var(--radius-note);
+  rotate: var(--note-tilt);
+  box-shadow:
+    0 1px 2px rgb(74 44 58 / 0.12),
+    0 16px 32px -20px rgb(74 44 58 / 0.45);
+}
+
+.note--blush {
+  background: var(--note-blush) url('/grounds/note-blush.webp') 0 0 / var(--tile);
+}
+
+.note--butter {
+  background: var(--note-butter) url('/grounds/note-butter.webp') 0 0 / var(--tile);
+}
+
+.note--mint {
+  background: var(--note-mint) url('/grounds/note-mint.webp') 0 0 / var(--tile);
+}
+
+.note--blue {
+  background: var(--note-blue) url('/grounds/note-blue.webp') 0 0 / var(--tile);
+}
+
+/* Motion, all on rotate and translate so it stays on the compositor:
+   - settle: as a note scrolls in it turns 3deg further, then comes to rest at
+     its tilt (a scroll timeline, no script; browsers without one show it at rest);
+   - float: a slow 4px rise and fall, only while on screen (decor.ts sets
+     data-decor-live).
+   The section reveal (reveal-stick, on transform) runs first in the same list,
+   so the three combine. The second selector outranks the reveal's own rules. */
+.note,
+.is-revealed:not(.is-instant) .note[data-reveal] {
+  animation-name: var(--note-reveal, none), var(--note-settle, none), note-float;
+  animation-duration: 650ms, auto, 3s;
+  animation-timing-function: var(--ease-out), linear, ease-in-out;
+  animation-delay: var(--reveal-delay, 0ms), 0s, var(--note-float-delay, 0s);
+  animation-iteration-count: 1, 1, infinite;
+  animation-direction: normal, normal, alternate;
+  animation-fill-mode: backwards, both, none;
+  animation-play-state: running, running, paused;
+}
+
+.is-revealed:not(.is-instant) .note[data-reveal] {
+  --note-reveal: reveal-stick;
+}
+
+.note[data-decor-live],
+.is-revealed:not(.is-instant) .note[data-reveal][data-decor-live] {
+  animation-play-state: running;
+}
+
+@supports (animation-timeline: view()) {
+  .note,
+  .is-revealed:not(.is-instant) .note[data-reveal] {
+    --note-settle: note-settle;
+    animation-timeline: auto, view(), auto;
+    animation-range:
+      normal,
+      entry 10% cover 40%,
+      normal;
+  }
+}
+
+@keyframes note-settle {
+  from {
+    rotate: calc(var(--note-tilt) + 3deg);
+  }
+
+  to {
+    rotate: var(--note-tilt);
+  }
+}
+
+@keyframes note-float {
+  to {
+    translate: 0 -4px;
+  }
 }
 
 /* a strip of washi tape holding the sheet */
@@ -1165,7 +1256,8 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
   .garland *,
-  .doodle img {
+  .doodle img,
+  .note {
     animation: none !important;
   }
 }
@@ -1657,7 +1749,7 @@ img {
   padding: 0.6rem 1rem;
   background: var(--paper);
   border: 2px solid transparent;
-  border-radius: var(--radius-paper);
+  border-radius: var(--radius-note);
   color: var(--plum);
   font: inherit;
   text-align: left;
@@ -1672,9 +1764,27 @@ img {
   border-color: var(--pink-deep);
 }
 
+/* Each area's rows on its pastel paper; a selected row takes the area's tile
+   colour in the 3D map and a cherry edge */
+.zone[data-zone^='A'] {
+  --zone-picked: #f3c4cf;
+  background: var(--note-blush) url('/grounds/note-blush.webp') 0 0 / var(--tile);
+}
+
+.zone[data-zone^='B'] {
+  --zone-picked: #f7e3a1;
+  background: var(--note-butter) url('/grounds/note-butter.webp') 0 0 / var(--tile);
+}
+
+.zone[data-zone^='C'] {
+  --zone-picked: #cfe0d3;
+  background: var(--note-mint) url('/grounds/note-mint.webp') 0 0 / var(--tile);
+}
+
 .zone[aria-pressed='true'] {
   border-color: var(--cherry);
-  background: #fff;
+  background: var(--zone-picked);
+  box-shadow: 0 10px 20px -14px rgb(74 44 58 / 0.5);
 }
 
 .zone__id {
@@ -1743,11 +1853,9 @@ img {
   }
 }
 
+/* colour, corners and shadow come from .note */
 .note-card {
-  background: var(--paper);
   padding: 1.5rem;
-  border-radius: var(--radius-paper);
-  border-left: 6px solid var(--vine);
 }
 
 .note-card ul {

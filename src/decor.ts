@@ -5,7 +5,7 @@
 // of its box (so a pennant keeps its size on a phone and the count changes
 // instead), redrawn when that width changes, and animated by CSS only while it
 // is on screen. Without JavaScript the boxes stay empty and nothing else changes.
-// The corner drawings (setupDoodles) share the same on-screen switch.
+// The corner drawings and note cards (setupDoodles) share the same on-screen switch.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const REDRAW_THRESHOLD_PX = 24;
@@ -259,10 +259,10 @@ function pauseGarlandsWhileScrolling(): void {
   );
 }
 
-// The line drawings in the corners are plain images in the markup; this only
-// lets their idle loop run while they are on screen.
+// The line drawings in the corners and the pastel note cards are plain markup;
+// this only lets their idle loops (sway, bob, float) run while they are on screen.
 export function setupDoodles(root: ParentNode = document): void {
-  runLoopsOnScreen([...root.querySelectorAll<HTMLElement>('.doodle')]);
+  runLoopsOnScreen([...root.querySelectorAll<HTMLElement>('.doodle, .note')]);
 }
 
 // CSS runs the decoration loops only on [data-decor-live], so offscreen ones cost nothing.
