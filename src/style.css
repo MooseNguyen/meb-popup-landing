@@ -112,17 +112,10 @@
   --decor-3: var(--baby-blue);
   --decor-4: var(--butter);
 
-  /* Paper grain over every ground: a tiny SVG noise tile, so no image request */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .17 0 0 0 0 .23 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* Pink gingham: two half-transparent stripe sets that cross */
-  --gingham:
-    linear-gradient(90deg, rgb(238 185 198 / 0.55) 50%, transparent 50%),
-    linear-gradient(rgb(238 185 198 / 0.55) 50%, transparent 50%);
-  /* Confetti of tiny stars, hearts, sparkles and dots: faint pastel on the cream
-     page, faint white on the pink grounds. Light shapes under dark text, so the
-     text contrast stays as on the plain ground. */
-  --confetti-cream: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg opacity='0.55'%3E%3Cpath transform='translate(22 26) rotate(-10) scale(1)' d='M0-6 1.8-1.9 6.3-1.9 2.7 1 4 5.6 0 3 -4 5.6 -2.7 1 -6.3-1.9 -1.8-1.9Z' fill='%23eeb9c6'/%3E%3Cpath transform='translate(98 18) rotate(12) scale(0.9)' d='M0 5-5-.5C-7.5-3-6-6.5-3-6.5-1.6-6.5-.5-5.6 0-4.5.5-5.6 1.6-6.5 3-6.5 6-6.5 7.5-3 5-.5Z' fill='%23a9cbe8'/%3E%3Cpath transform='translate(140 70) rotate(0) scale(1)' d='M0-6C.4-1.6 1.6-.4 6 0 1.6.4.4 1.6 0 6-.4 1.6-1.6.4-6 0-1.6-.4-.4-1.6 0-6Z' fill='%23e8c76f'/%3E%3Ccircle cx='60' cy='70' r='2.2' fill='%23c2264b'/%3E%3Cpath transform='translate(30 110) rotate(-14) scale(0.8)' d='M0 5-5-.5C-7.5-3-6-6.5-3-6.5-1.6-6.5-.5-5.6 0-4.5.5-5.6 1.6-6.5 3-6.5 6-6.5 7.5-3 5-.5Z' fill='%23eeb9c6'/%3E%3Cpath transform='translate(112 124) rotate(18) scale(0.85)' d='M0-6 1.8-1.9 6.3-1.9 2.7 1 4 5.6 0 3 -4 5.6 -2.7 1 -6.3-1.9 -1.8-1.9Z' fill='%23a9cbe8'/%3E%3Cpath transform='translate(70 146) rotate(0) scale(0.8)' d='M0-6C.4-1.6 1.6-.4 6 0 1.6.4.4 1.6 0 6-.4 1.6-1.6.4-6 0-1.6-.4-.4-1.6 0-6Z' fill='%23eeb9c6'/%3E%3Ccircle cx='150' cy='150' r='2' fill='%239cc5a1'/%3E%3Ccircle cx='8' cy='62' r='1.8' fill='%23e8c76f'/%3E%3Ccircle cx='118' cy='84' r='1.6' fill='%23eeb9c6'/%3E%3C/g%3E%3C/svg%3E");
-  --confetti-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg opacity='0.7'%3E%3Ccircle cx='20' cy='20' r='2.6' fill='%23fffaf4'/%3E%3Cpath transform='translate(100 30) rotate(10) scale(0.9)' d='M0-6 1.8-1.9 6.3-1.9 2.7 1 4 5.6 0 3 -4 5.6 -2.7 1 -6.3-1.9 -1.8-1.9Z' fill='%23fffaf4'/%3E%3Ccircle cx='60' cy='80' r='2.2' fill='%23fffaf4'/%3E%3Cpath transform='translate(140 96) rotate(0) scale(0.9)' d='M0-6C.4-1.6 1.6-.4 6 0 1.6.4.4 1.6 0 6-.4 1.6-1.6.4-6 0-1.6-.4-.4-1.6 0-6Z' fill='%23fffaf4'/%3E%3Ccircle cx='30' cy='130' r='2' fill='%23fffaf4'/%3E%3Cpath transform='translate(110 140) rotate(-10) scale(0.8)' d='M0 5-5-.5C-7.5-3-6-6.5-3-6.5-1.6-6.5-.5-5.6 0-4.5.5-5.6 1.6-6.5 3-6.5 6-6.5 7.5-3 5-.5Z' fill='%23fffaf4'/%3E%3Ccircle cx='150' cy='10' r='1.6' fill='%23fffaf4'/%3E%3C/g%3E%3C/svg%3E");
+  /* Grounds: paper grain, confetti and gingham baked into small opaque tiles
+     (scripts/render-grounds.mjs), so scrolling only copies pixels; the colour
+     under each is the fallback while it loads */
+  --tile: 160px;
 
   --font-script: 'Dancing Script', 'Brush Script MT', cursive;
   --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
@@ -187,7 +180,7 @@
 
 body {
   margin: 0;
-  background: var(--grain), var(--confetti-cream), var(--cream);
+  background: var(--cream) url('/grounds/cream.webp') 0 0 / var(--tile);
   color: var(--plum);
   font-family: var(--font-body);
   font-size: var(--step-0);
@@ -523,22 +516,18 @@ img {
 .statement,
 .footer {
   --bg: var(--pink);
-  background: var(--grain), var(--confetti-pink), var(--pink);
+  background: var(--pink) url('/grounds/pink.webp') 0 0 / var(--tile);
 }
 
 .brands,
 .benefits {
-  background: var(--grain), var(--gingham), var(--cream);
-  background-size:
-    auto,
-    32px 32px,
-    32px 32px;
+  background: var(--cream) url('/grounds/gingham.webp') 0 0 / var(--tile);
 }
 
 .paper-sheet {
   position: relative;
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  background: var(--grain) var(--paper);
+  background: var(--paper) url('/grounds/paper.webp') 0 0 / var(--tile);
   border-radius: var(--radius-paper);
   box-shadow:
     0 1px 2px rgb(74 44 58 / 0.14),
@@ -655,8 +644,10 @@ img {
   animation: garland-flutter 2.4s ease-in-out infinite alternate;
 }
 
-/* Loops run only while the garland is on screen (decor.ts sets data-decor-live) */
-.garland:not([data-decor-live]) * {
+/* Loops run only while the garland is on screen (decor.ts sets data-decor-live)
+   and hold still while the page scrolls (.is-scrolling, also from decor.ts) */
+.garland:not([data-decor-live]) *,
+.is-scrolling .garland * {
   animation-play-state: paused;
 }
 
@@ -1221,7 +1212,8 @@ img {
   .register {
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
-    align-items: start;
+    /* the text sits level with the middle of the photograph beside it */
+    align-items: center;
   }
 }
 
@@ -1440,8 +1432,13 @@ img {
     column-gap: 24px;
   }
 
+  /* The heading and the room's text stack in the middle of the left column,
+     level with the pile: the margins move the heading up and the room's text
+     down from the middle, by about half of each other's height */
   .tour.is-live .tour__head {
     grid-area: 1 / 1;
+    align-self: center;
+    margin-bottom: 9rem;
   }
 
   .tour.is-live .tour__list {
@@ -1456,7 +1453,8 @@ img {
 
   .tour.is-live .tour__words {
     grid-area: 1 / 1;
-    align-self: end;
+    align-self: center;
+    margin-top: 9rem;
     order: 0;
   }
 
