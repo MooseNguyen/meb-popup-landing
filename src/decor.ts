@@ -5,7 +5,7 @@
 // of its box (so a pennant keeps its size on a phone and the count changes
 // instead), redrawn when that width changes, and animated by CSS only while it
 // is on screen. Without JavaScript the boxes stay empty and nothing else changes.
-// The corner drawings (setupDoodles) share the same on-screen switch.
+// The corner drawings and note cards (setupDoodles) share the same on-screen switch.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const REDRAW_THRESHOLD_PX = 24;
@@ -233,12 +233,36 @@ export function setupGarlands(root: ParentNode = document): void {
     resizer.observe(box);
   }
   runLoopsOnScreen(boxes);
+  pauseGarlandsWhileScrolling();
 }
 
-// The line drawings in the corners are plain images in the markup; this only
-// lets their idle loop run while they are on screen.
+// A garland's pennants are shapes inside an SVG, which the browser cannot move
+// on the GPU: every frame of their loop repaints the garland and the ground
+// behind it. While the page scrolls that work competes with drawing the newly
+// uncovered screen, so the garlands hold still until scrolling has stopped.
+const SCROLL_SETTLE_MS = 150;
+
+function pauseGarlandsWhileScrolling(): void {
+  const root = document.documentElement;
+  let settle = 0;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (settle === 0) root.classList.add('is-scrolling');
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        settle = 0;
+        root.classList.remove('is-scrolling');
+      }, SCROLL_SETTLE_MS);
+    },
+    { passive: true },
+  );
+}
+
+// The line drawings in the corners and the pastel note cards are plain markup;
+// this only lets their idle loops (sway, bob, float) run while they are on screen.
 export function setupDoodles(root: ParentNode = document): void {
-  runLoopsOnScreen([...root.querySelectorAll<HTMLElement>('.doodle')]);
+  runLoopsOnScreen([...root.querySelectorAll<HTMLElement>('.doodle, .note')]);
 }
 
 // CSS runs the decoration loops only on [data-decor-live], so offscreen ones cost nothing.

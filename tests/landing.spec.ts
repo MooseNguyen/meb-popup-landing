@@ -206,20 +206,64 @@ test.describe('decoration', () => {
     await expect(balloon.locator('img')).toHaveCSS('animation-play-state', 'paused');
   });
 
-  test('phones keep one corner drawing per section and two in the hero', async ({ page, isMobile }) => {
+  test('note cards float only while they are on screen', async ({ page }) => {
+    await page.goto('/');
+    const sheet = page.locator('.benefits .note');
+    const floatState = () =>
+      sheet.evaluate(
+        (note) => note.getAnimations().find((a) => (a as CSSAnimation).animationName === 'note-float')?.playState,
+      );
+    await expect(sheet).not.toHaveAttribute('data-decor-live');
+    expect(await floatState()).toBe('paused');
+    await sheet.scrollIntoViewIfNeeded();
+    await expect(sheet).toHaveAttribute('data-decor-live');
+    await expect.poll(floatState).toBe('running');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(sheet).not.toHaveAttribute('data-decor-live');
+    await expect.poll(floatState).toBe('paused');
+  });
+
+  test('note cards stand still under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    for (const note of await page.locator('.note').all()) {
+      await note.scrollIntoViewIfNeeded();
+      await expect(note).toHaveCSS('animation-name', 'none');
+    }
+  });
+
+  test('phones show three drawings in every section but the tour', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'mobile only');
     await page.goto('/');
-    const [hero, ...sections] = await page.evaluate(() =>
-      [...document.querySelectorAll('main > section, body > footer')].map(
-        (section) =>
-          [...section.querySelectorAll('.doodle:not(.doodle--inline, .doodle--corner)')].filter(
-            (doodle) => getComputedStyle(doodle).display !== 'none',
-          ).length,
-      ),
-    );
-    expect(hero).toBe(2);
-    expect(Math.max(...sections)).toBeLessThanOrEqual(1);
+    const counts = await page.evaluate(countDrawings);
+    expect(counts).toEqual([3, 3, 0, 3, 3, 3, 3, 3]);
     await expect(page.locator('.hero__snap')).toBeHidden();
+  });
+
+  test('wide screens show at least eight drawings in every section', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'wide screens only');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const counts = await page.evaluate(countDrawings);
+    expect(Math.min(...counts)).toBeGreaterThanOrEqual(8);
+  });
+
+  test('no drawing covers text', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/reveal-ready/);
+    // the hero's drawings are measured where they rest, after their entrance;
+    // loops and scroll-linked motion (the note cards' settle) never finish on their own
+    await page.waitForFunction(() =>
+      document.getAnimations().every((animation) => {
+        const timing = animation.effect?.getTiming();
+        return (
+          animation.playState !== 'running' ||
+          timing?.iterations === Infinity ||
+          !(animation.timeline instanceof DocumentTimeline)
+        );
+      }),
+    );
+    expect(await page.evaluate(drawingsOverText)).toEqual([]);
   });
 
   test('the hero pile drifts with the mouse pointer', async ({ page, isMobile }) => {
@@ -344,3 +388,40 @@ test.describe('mobile layout', () => {
     await expect(sticky).toHaveAttribute('data-visible', 'false');
   });
 });
+
+// How many drawings each section shows: corner and margin drawings, not the
+// ones inside a heading or a paper sheet
+function countDrawings(): number[] {
+  return [...document.querySelectorAll('main > section, body > footer')].map(
+    (section) =>
+      [...section.querySelectorAll('.doodle:not(.doodle--inline, .doodle--corner)')].filter(
+        (doodle) => getComputedStyle(doodle).display !== 'none',
+      ).length,
+  );
+}
+
+// Every drawing that lies over a line of visible text, by more than a sliver
+function drawingsOverText(): string[] {
+  const lines: { rect: DOMRect; text: string }[] = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!node.textContent?.trim() || !parent || parent.closest('[aria-hidden="true"], .visually-hidden, script')) {
+      continue;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) lines.push({ rect, text: node.textContent.trim().slice(0, 30) });
+  }
+  const hits: string[] = [];
+  for (const doodle of document.querySelectorAll<HTMLElement>('.doodle:not(.doodle--inline)')) {
+    if (getComputedStyle(doodle).display === 'none') continue;
+    const box = doodle.getBoundingClientRect();
+    for (const { rect, text } of lines) {
+      const x = Math.min(box.right, rect.right) - Math.max(box.left, rect.left);
+      const y = Math.min(box.bottom, rect.bottom) - Math.max(box.top, rect.top);
+      if (x > 4 && y > 4) hits.push(`${doodle.querySelector('img')?.getAttribute('src')} over "${text}"`);
+    }
+  }
+  return hits;
+}

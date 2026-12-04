@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "playwright test",
-    "images:optimize": "node scripts/optimize-images.mjs"
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "grounds:render": "node scripts/render-grounds.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

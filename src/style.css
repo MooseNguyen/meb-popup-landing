@@ -106,18 +106,22 @@
   --baby-blue: #a9cbe8;
   --mint: #9cc5a1;
 
+  /* Pastel note papers (cards); plum text stays above 7:1 on each */
+  --note-blush: #fde4ea;
+  --note-butter: #fdf0c4;
+  --note-mint: #dcefe0;
+  --note-blue: #dfeaf7;
+
   /* Garland colours (src/decor.ts); a section may override them */
   --decor-1: var(--cherry);
   --decor-2: var(--pink-deep);
   --decor-3: var(--baby-blue);
   --decor-4: var(--butter);
 
-  /* Paper grain over every ground: a tiny SVG noise tile, so no image request */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .17 0 0 0 0 .23 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* Pink gingham: two half-transparent stripe sets that cross */
-  --gingham:
-    linear-gradient(90deg, rgb(238 185 198 / 0.55) 50%, transparent 50%),
-    linear-gradient(rgb(238 185 198 / 0.55) 50%, transparent 50%);
+  /* Grounds: paper grain, confetti and gingham baked into small opaque tiles
+     (scripts/render-grounds.mjs), so scrolling only copies pixels; the colour
+     under each is the fallback while it loads */
+  --tile: 160px;
 
   --font-script: 'Dancing Script', 'Brush Script MT', cursive;
   --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
@@ -138,6 +142,7 @@
   --wrap: calc(var(--container) + 2 * var(--gutter));
   --measure: 62ch;
   --radius-paper: 6px;
+  --radius-note: 14px;
   --radius-pill: 999px;
   --topbar-h: 4.25rem;
 
@@ -182,7 +187,7 @@
 
 body {
   margin: 0;
-  background: var(--grain) var(--cream);
+  background: var(--cream) url('/grounds/cream.webp') 0 0 / var(--tile);
   color: var(--plum);
   font-family: var(--font-body);
   font-size: var(--step-0);
@@ -518,26 +523,106 @@ img {
 .statement,
 .footer {
   --bg: var(--pink);
-  background: var(--grain) var(--pink);
+  background: var(--pink) url('/grounds/pink.webp') 0 0 / var(--tile);
 }
 
 .brands,
 .benefits {
-  background: var(--grain), var(--gingham), var(--cream);
-  background-size:
-    auto,
-    32px 32px,
-    32px 32px;
+  background: var(--cream) url('/grounds/gingham.webp') 0 0 / var(--tile);
 }
 
 .paper-sheet {
   position: relative;
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  background: var(--grain) var(--paper);
+  background: var(--paper) url('/grounds/paper.webp') 0 0 / var(--tile);
   border-radius: var(--radius-paper);
   box-shadow:
     0 1px 2px rgb(74 44 58 / 0.14),
     0 14px 30px -18px rgb(74 44 58 / 0.4);
+}
+
+/* Pastel note papers: the sheets and note cards, each a colour of its own with
+   the paper grain baked in (scripts/render-grounds.mjs). Markup picks the
+   colour (note--*) and the resting tilt (--note-tilt). */
+.note {
+  --note-tilt: 0deg;
+  border-radius: var(--radius-note);
+  rotate: var(--note-tilt);
+  box-shadow:
+    0 1px 2px rgb(74 44 58 / 0.12),
+    0 16px 32px -20px rgb(74 44 58 / 0.45);
+}
+
+.note--blush {
+  background: var(--note-blush) url('/grounds/note-blush.webp') 0 0 / var(--tile);
+}
+
+.note--butter {
+  background: var(--note-butter) url('/grounds/note-butter.webp') 0 0 / var(--tile);
+}
+
+.note--mint {
+  background: var(--note-mint) url('/grounds/note-mint.webp') 0 0 / var(--tile);
+}
+
+.note--blue {
+  background: var(--note-blue) url('/grounds/note-blue.webp') 0 0 / var(--tile);
+}
+
+/* Motion, all on rotate and translate so it stays on the compositor:
+   - settle: as a note scrolls in it turns 3deg further, then comes to rest at
+     its tilt (a scroll timeline, no script; browsers without one show it at rest);
+   - float: a slow 4px rise and fall, only while on screen (decor.ts sets
+     data-decor-live).
+   The section reveal (reveal-stick, on transform) runs first in the same list,
+   so the three combine. The second selector outranks the reveal's own rules. */
+.note,
+.is-revealed:not(.is-instant) .note[data-reveal] {
+  animation-name: var(--note-reveal, none), var(--note-settle, none), note-float;
+  animation-duration: 650ms, auto, 3s;
+  animation-timing-function: var(--ease-out), linear, ease-in-out;
+  animation-delay: var(--reveal-delay, 0ms), 0s, var(--note-float-delay, 0s);
+  animation-iteration-count: 1, 1, infinite;
+  animation-direction: normal, normal, alternate;
+  animation-fill-mode: backwards, both, none;
+  animation-play-state: running, running, paused;
+}
+
+.is-revealed:not(.is-instant) .note[data-reveal] {
+  --note-reveal: reveal-stick;
+}
+
+.note[data-decor-live],
+.is-revealed:not(.is-instant) .note[data-reveal][data-decor-live] {
+  animation-play-state: running;
+}
+
+@supports (animation-timeline: view()) {
+  .note,
+  .is-revealed:not(.is-instant) .note[data-reveal] {
+    --note-settle: note-settle;
+    animation-timeline: auto, view(), auto;
+    animation-range:
+      normal,
+      entry 10% cover 40%,
+      normal;
+  }
+}
+
+@keyframes note-settle {
+  from {
+    rotate: calc(var(--note-tilt) + 3deg);
+  }
+
+  to {
+    rotate: var(--note-tilt);
+  }
+}
+
+@keyframes note-float {
+  to {
+    translate: 0 -4px;
+  }
 }
 
 /* a strip of washi tape holding the sheet */
@@ -650,8 +735,10 @@ img {
   animation: garland-flutter 2.4s ease-in-out infinite alternate;
 }
 
-/* Loops run only while the garland is on screen (decor.ts sets data-decor-live) */
-.garland:not([data-decor-live]) * {
+/* Loops run only while the garland is on screen (decor.ts sets data-decor-live)
+   and hold still while the page scrolls (.is-scrolling, also from decor.ts) */
+.garland:not([data-decor-live]) *,
+.is-scrolling .garland * {
   animation-play-state: paused;
 }
 
@@ -785,7 +872,7 @@ img {
 /* Corner drawings, placed on the section box: in the side margin beside the
    content on wide screens, at the very edge below the garland (top corners) or
    in the bottom padding (bottom corners) on narrower ones. */
-:is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br) {
+:is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br, .doodle--bc, .doodle--ml, .doodle--mr) {
   --edge: max(0.25rem, calc((100% - var(--container)) / 2 - var(--size) - 0.75rem));
   position: absolute;
   z-index: 1;
@@ -804,13 +891,33 @@ img {
 }
 
 .doodle--tl,
-.doodle--bl {
+.doodle--bl,
+.doodle--ml {
   left: var(--edge);
 }
 
 .doodle--tr,
-.doodle--br {
+.doodle--br,
+.doodle--mr {
   right: var(--edge);
+}
+
+.doodle--bc {
+  bottom: 1rem;
+  left: calc(50% - var(--size) / 2);
+}
+
+/* Side-margin drawings, at a share of the section's height (--y); only on
+   screens wide enough to leave a margin beside the content (doodle--wide) */
+.doodle--ml,
+.doodle--mr {
+  top: var(--y);
+}
+
+@media (max-width: 1399px) {
+  .doodle--wide {
+    display: none;
+  }
 }
 
 /* A paper clip over the top edge of the box it holds */
@@ -937,6 +1044,24 @@ img {
   --depth: 12px;
 }
 
+.hero__deco--ornament {
+  right: -5.5rem;
+  top: 0;
+  --depth: -14px;
+}
+
+.hero__deco--candy {
+  right: -5rem;
+  top: 58%;
+  --depth: 10px;
+}
+
+.hero__deco--cookie {
+  left: -5rem;
+  top: 52%;
+  --depth: -8px;
+}
+
 @media (min-width: 720px) {
   .hero__media {
     padding-bottom: var(--pile);
@@ -988,17 +1113,28 @@ img {
     display: none;
   }
 
+  /* placed on the polaroid, the last thing in the column, so they never
+     depend on how the text above it wraps */
+  .hero > .wrap {
+    --photo-h: calc(0.75 * min(100vw - 2 * var(--gutter), 30rem) + 3rem);
+  }
+
   .hero__deco--sparkle {
     left: auto;
-    right: 0;
-    top: 4.25rem;
+    right: -0.25rem;
+    top: auto;
+    bottom: calc(var(--photo-h) - 2.75rem);
+  }
+
+  .hero__deco--heart {
+    left: -0.25rem;
+    top: auto;
+    bottom: 0.5rem;
   }
 
   .hero__deco--cup {
-    left: auto;
-    right: 0.5rem;
-    /* the photo column under the buttons: its polaroid, frame and the gap above it */
-    bottom: calc(0.75 * min(100vw - 2 * var(--gutter), 30rem) + 6rem);
+    left: calc(50% - 1.75rem);
+    bottom: -1.25rem;
   }
 
   .hero__deco {
@@ -1093,8 +1229,12 @@ img {
   .tour .doodle {
     display: none;
   }
+}
 
-  .section:has(> :is(.doodle--bl, .doodle--br):not(.doodle--extra)) {
+/* Until the side margins are wide enough to hold them, the drawings at the
+   bottom sit in a bottom padding grown to fit */
+@media (max-width: 1399px) {
+  :is(.section, .footer):has(> :is(.doodle--bl, .doodle--br, .doodle--bc):not(.doodle--extra, .doodle--wide)) {
     padding-bottom: calc(clamp(3rem, 6vw, 4rem) + 3.5rem);
   }
 }
@@ -1109,14 +1249,15 @@ img {
     --corner-size: 4rem;
   }
 
-  :is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br) {
+  :is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br, .doodle--bc, .doodle--ml, .doodle--mr) {
     width: min(var(--size), 3.75rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .garland *,
-  .doodle img {
+  .doodle img,
+  .note {
     animation: none !important;
   }
 }
@@ -1163,7 +1304,8 @@ img {
   .register {
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
-    align-items: start;
+    /* the text sits level with the middle of the photograph beside it */
+    align-items: center;
   }
 }
 
@@ -1382,8 +1524,13 @@ img {
     column-gap: 24px;
   }
 
+  /* The heading and the room's text stack in the middle of the left column,
+     level with the pile: the margins move the heading up and the room's text
+     down from the middle, by about half of each other's height */
   .tour.is-live .tour__head {
     grid-area: 1 / 1;
+    align-self: center;
+    margin-bottom: 9rem;
   }
 
   .tour.is-live .tour__list {
@@ -1398,7 +1545,8 @@ img {
 
   .tour.is-live .tour__words {
     grid-area: 1 / 1;
-    align-self: end;
+    align-self: center;
+    margin-top: 9rem;
     order: 0;
   }
 
@@ -1601,7 +1749,7 @@ img {
   padding: 0.6rem 1rem;
   background: var(--paper);
   border: 2px solid transparent;
-  border-radius: var(--radius-paper);
+  border-radius: var(--radius-note);
   color: var(--plum);
   font: inherit;
   text-align: left;
@@ -1616,9 +1764,27 @@ img {
   border-color: var(--pink-deep);
 }
 
+/* Each area's rows on its pastel paper; a selected row takes the area's tile
+   colour in the 3D map and a cherry edge */
+.zone[data-zone^='A'] {
+  --zone-picked: #f3c4cf;
+  background: var(--note-blush) url('/grounds/note-blush.webp') 0 0 / var(--tile);
+}
+
+.zone[data-zone^='B'] {
+  --zone-picked: #f7e3a1;
+  background: var(--note-butter) url('/grounds/note-butter.webp') 0 0 / var(--tile);
+}
+
+.zone[data-zone^='C'] {
+  --zone-picked: #cfe0d3;
+  background: var(--note-mint) url('/grounds/note-mint.webp') 0 0 / var(--tile);
+}
+
 .zone[aria-pressed='true'] {
   border-color: var(--cherry);
-  background: #fff;
+  background: var(--zone-picked);
+  box-shadow: 0 10px 20px -14px rgb(74 44 58 / 0.5);
 }
 
 .zone__id {
@@ -1687,11 +1853,9 @@ img {
   }
 }
 
+/* colour, corners and shadow come from .note */
 .note-card {
-  background: var(--paper);
   padding: 1.5rem;
-  border-radius: var(--radius-paper);
-  border-left: 6px solid var(--vine);
 }
 
 .note-card ul {
