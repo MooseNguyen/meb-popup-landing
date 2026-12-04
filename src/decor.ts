@@ -5,6 +5,7 @@
 // of its box (so a pennant keeps its size on a phone and the count changes
 // instead), redrawn when that width changes, and animated by CSS only while it
 // is on screen. Without JavaScript the boxes stay empty and nothing else changes.
+// The corner drawings (setupDoodles) share the same on-screen switch.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const REDRAW_THRESHOLD_PX = 24;
@@ -226,14 +227,25 @@ export function setupGarlands(root: ParentNode = document): void {
   const resizer = new ResizeObserver((entries) => {
     for (const entry of entries) draw(entry.target as HTMLElement);
   });
-  // CSS runs the loops only on [data-decor-live], so offscreen garlands cost nothing.
-  const visibility = new IntersectionObserver((entries) => {
-    for (const entry of entries) entry.target.toggleAttribute('data-decor-live', entry.isIntersecting);
-  });
 
   for (const box of boxes) {
     draw(box);
     resizer.observe(box);
-    visibility.observe(box);
   }
+  runLoopsOnScreen(boxes);
+}
+
+// The line drawings in the corners are plain images in the markup; this only
+// lets their idle loop run while they are on screen.
+export function setupDoodles(root: ParentNode = document): void {
+  runLoopsOnScreen([...root.querySelectorAll<HTMLElement>('.doodle')]);
+}
+
+// CSS runs the decoration loops only on [data-decor-live], so offscreen ones cost nothing.
+function runLoopsOnScreen(elements: HTMLElement[]): void {
+  if (elements.length === 0) return;
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) entry.target.toggleAttribute('data-decor-live', entry.isIntersecting);
+  });
+  for (const element of elements) visibility.observe(element);
 }

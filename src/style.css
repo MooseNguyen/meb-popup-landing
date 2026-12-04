@@ -726,42 +726,180 @@ img {
   inset: -3.4rem -0.5rem auto;
 }
 
-/* Line drawings: plain SVG files in public/decor, replaceable one by one */
+/* Line drawings: plain SVG files in public/decor, replaceable one by one. Each
+   sits in an aria-hidden <span class="doodle">: the span is placed, tilted and
+   stamped in by the section reveal; the image inside sways or bobs on a slow
+   loop, which runs only while the drawing is on screen (decor.ts sets
+   data-decor-live). Markup sets the size and tilt (--size, --tilt). */
 .doodle {
   pointer-events: none;
   user-select: none;
 }
 
-.has-doodle {
+.doodle img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 85%;
+  animation: doodle-sway 4.2s ease-in-out infinite alternate;
+}
+
+.doodle--bob img {
+  animation-name: doodle-bob;
+  animation-duration: 3.4s;
+}
+
+/* neighbours never move in step */
+.doodle:nth-child(2n) img {
+  animation-delay: -1.3s;
+}
+
+.doodle:nth-child(3n) img {
+  animation-delay: -2.6s;
+}
+
+.doodle:not([data-decor-live]) img {
+  animation-play-state: paused;
+}
+
+@keyframes doodle-sway {
+  from {
+    rotate: -3deg;
+  }
+
+  to {
+    rotate: 3deg;
+  }
+}
+
+@keyframes doodle-bob {
+  from {
+    translate: 0 -4px;
+  }
+
+  to {
+    translate: 0 4px;
+  }
+}
+
+/* Corner drawings, placed on the section box: in the side margin beside the
+   content on wide screens, at the very edge below the garland (top corners) or
+   in the bottom padding (bottom corners) on narrower ones. */
+:is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br) {
+  --edge: max(0.25rem, calc((100% - var(--container)) / 2 - var(--size) - 0.75rem));
+  position: absolute;
+  z-index: 1;
+  width: var(--size);
+  rotate: var(--tilt);
+}
+
+.doodle--tl,
+.doodle--tr {
+  top: 3.75rem;
+}
+
+.doodle--bl,
+.doodle--br {
+  bottom: 1rem;
+}
+
+.doodle--tl,
+.doodle--bl {
+  left: var(--edge);
+}
+
+.doodle--tr,
+.doodle--br {
+  right: var(--edge);
+}
+
+/* A paper clip over the top edge of the box it holds */
+.doodle--clip {
+  position: absolute;
+  z-index: 2;
+  top: -1.6rem;
+  left: 1.25rem;
+  width: var(--size);
+  rotate: var(--tilt);
+}
+
+.hero,
+.tour__pin,
+.zone-explorer,
+.note-card {
   position: relative;
 }
 
+.hero {
+  overflow-x: clip;
+}
+
+/* The hero's drawings are stamped in with the rest of its entrance */
+.m-enter [data-enter] > .doodle {
+  animation: enter-stamp 480ms var(--ease-out) 900ms both;
+}
+
+.m-enter [data-enter] > .doodle--extra {
+  animation-delay: 1000ms;
+}
+
+/* Drawings that sit inside the content (kept from the first design) */
 .doodle--corner {
   position: absolute;
   right: clamp(0.5rem, 3vw, 2rem);
   top: clamp(-2.5rem, -3vw, -1rem);
   width: clamp(4.5rem, 10vw, 7.5rem);
-  height: auto;
   rotate: 6deg;
 }
 
 .doodle--inline {
   display: inline-block;
   width: 3.4rem;
-  height: auto;
   margin-left: 0.5rem;
   vertical-align: -0.2em;
   rotate: -8deg;
 }
 
+/* on the summary's side, clear of its text */
+.zone-explorer > .doodle--clip {
+  left: auto;
+  right: 1.25rem;
+}
+
+/* Below a wide screen the side margins are too narrow for drawings beside the
+   content: the extra ones at the bottom go, the tour keeps its photos alone,
+   and a section with a bottom drawing grows its bottom padding to hold it. */
+@media (max-width: 1199px) {
+  .doodle--extra:is(.doodle--bl, .doodle--br, .doodle--tl),
+  .tour .doodle {
+    display: none;
+  }
+
+  .section:has(> :is(.doodle--bl, .doodle--br):not(.doodle--extra)) {
+    padding-bottom: calc(clamp(3rem, 6vw, 4rem) + 3.5rem);
+  }
+}
+
+/* Phones keep one corner drawing per section, smaller; the hero has its
+   polaroid, bunting and sticker already */
 @media (max-width: 719px) {
+  .doodle--extra,
+  .hero > .doodle {
+    display: none;
+  }
+
   .doodle--corner {
     width: 4rem;
+  }
+
+  :is(.doodle--tl, .doodle--tr, .doodle--bl, .doodle--br) {
+    width: min(var(--size), 3.75rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .garland * {
+  .garland *,
+  .doodle img {
     animation: none !important;
   }
 }

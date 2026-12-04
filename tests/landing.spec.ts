@@ -176,8 +176,9 @@ test.describe('decoration', () => {
       const shown = await garland.evaluate((box) => getComputedStyle(box).display !== 'none');
       await expect(garland.locator('svg')).toHaveCount(shown ? 1 : 0);
     }
-    for (const doodle of await page.locator('img.doodle').all()) {
-      await expect(doodle).toHaveAttribute('alt', '');
+    for (const doodle of await page.locator('.doodle').all()) {
+      await expect(doodle).toHaveAttribute('aria-hidden', 'true');
+      await expect(doodle.locator('img')).toHaveAttribute('alt', '');
     }
     await expect(page.getByRole('heading', { level: 2, name: 'Đăng ký giữ chỗ', exact: true })).toBeVisible();
   });
@@ -188,6 +189,41 @@ test.describe('decoration', () => {
     const item = page.locator('.zones .garland__item').first();
     await item.scrollIntoViewIfNeeded();
     await expect(item).toHaveCSS('animation-name', 'none');
+    const drawing = page.locator('.zones > .doodle img').first();
+    await drawing.scrollIntoViewIfNeeded();
+    await expect(drawing).toHaveCSS('animation-name', 'none');
+  });
+
+  test('corner drawings move only while they are on screen', async ({ page }) => {
+    await page.goto('/');
+    const balloon = page.locator('.benefits > .doodle').first();
+    await expect(balloon).not.toHaveAttribute('data-decor-live');
+    await balloon.scrollIntoViewIfNeeded();
+    await expect(balloon).toHaveAttribute('data-decor-live');
+    await expect(balloon.locator('img')).toHaveCSS('animation-play-state', 'running');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(balloon).not.toHaveAttribute('data-decor-live');
+    await expect(balloon.locator('img')).toHaveCSS('animation-play-state', 'paused');
+  });
+
+  test('phones keep one corner drawing per section', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobile only');
+    await page.goto('/');
+    const perSection = await page.evaluate(() =>
+      [...document.querySelectorAll('main > section, body > footer')].map(
+        (section) =>
+          [...section.querySelectorAll('.doodle:not(.doodle--inline, .doodle--corner)')].filter(
+            (doodle) => getComputedStyle(doodle).display !== 'none',
+          ).length,
+      ),
+    );
+    expect(Math.max(...perSection)).toBeLessThanOrEqual(1);
+  });
+
+  test('drawings in the side margins never widen the page', async ({ page }) => {
+    await page.goto('/');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 

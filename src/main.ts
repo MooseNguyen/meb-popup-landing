@@ -1,5 +1,5 @@
 import './style.css';
-import { setupGarlands } from './decor';
+import { setupDoodles, setupGarlands } from './decor';
 import { playHeroEntrance } from './hero-entrance';
 import { setupReveal } from './reveal';
 import { createZonePicker } from './zone-picker';
@@ -19,6 +19,7 @@ if (heroTitle) {
 }
 
 setupGarlands();
+setupDoodles();
 setupSmoothScroll();
 setupReveal();
 
