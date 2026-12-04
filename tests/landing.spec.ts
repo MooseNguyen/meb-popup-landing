@@ -57,33 +57,64 @@ test.describe('motion', () => {
     await expect(title).toHaveText('The Holiday Edit Pop-up tuyển khoảng 30 local brand');
   });
 
-  test('both scroll moments mount', async ({ page }) => {
+  test('the statement moment mounts', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '2');
+    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '1');
     await expect(page.locator('[data-moment][data-moment-failed]')).toHaveCount(0);
   });
 
   test('the pinned tour starts at the top of its section, with no empty screen above it', async ({ page }) => {
     await page.goto('/');
-    const tour = page.locator('[data-moment="photo-chapters"]');
+    const tour = page.locator('[data-tour]');
     await expect(tour).toHaveClass(/is-live/);
 
     await tour.evaluate((section) => window.scrollTo(0, (section as HTMLElement).offsetTop));
-    const top = await tour.locator('.mo-ph').evaluate((box) => box.getBoundingClientRect().top);
-    expect(Math.abs(top)).toBeLessThanOrEqual(1);
+    const pin = tour.locator('.tour__pin');
+    await expect.poll(() => pin.evaluate((box) => Math.abs(box.getBoundingClientRect().top))).toBeLessThanOrEqual(1);
   });
 
-  test('reduced motion shows every chapter and the whole statement at rest', async ({ page }) => {
+  test('scrolling through the tour lays each polaroid on the pile and shows its room', async ({ page }) => {
+    await page.goto('/');
+    const tour = page.locator('[data-tour]');
+    await expect(tour).toHaveClass(/is-live/);
+
+    // Past the first drop (about 1 / 3.4 of the travel) but before the second photo is halfway
+    await tour.evaluate((section) => {
+      const travel = section.getBoundingClientRect().height - window.innerHeight;
+      window.scrollTo(0, (section as HTMLElement).offsetTop + travel * 0.4);
+    });
+    const chapters = tour.locator('.tour__ch');
+    await expect(chapters.nth(1)).toHaveClass(/is-on/);
+    await expect(tour.locator('.tour__ch.is-on')).toHaveCount(1);
+    await expect(chapters.nth(1).locator('.tour__photo')).toHaveAttribute('style', /--drop-y: 0\.0px/);
+    await expect(chapters.nth(1).getByRole('heading', { level: 3 })).toHaveCSS('opacity', '1');
+  });
+
+  test('in-page links glide to their section and move keyboard focus there', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Xem khu vực và giá' }).click();
+    const zones = page.locator('#khu-vuc');
+    await expect(zones).toBeFocused();
+    await expect(zones).toBeInViewport();
+    expect(new URL(page.url()).hash).toBe('#khu-vuc');
+  });
+
+  test('reduced motion shows every room and the whole statement at rest, without smooth scrolling', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.locator('html')).not.toHaveClass(/m-enter/);
-    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '2');
+    const html = page.locator('html');
+    await expect(html).not.toHaveClass(/m-enter/);
+    await expect(html).not.toHaveClass(/lenis/);
+    await expect(html).toHaveAttribute('data-moments-ready', '1');
 
-    const tour = page.locator('[data-moment="photo-chapters"]');
+    const tour = page.locator('[data-tour]');
     await expect(tour).not.toHaveClass(/is-live/);
     for (const name of ['Phòng kính mặt trước', 'Sân giếng trời', 'Sảnh trong', 'Phòng lounge trên lầu']) {
       await expect(tour.getByRole('heading', { level: 3, name })).toBeVisible();
     }
+    await expect(tour.locator('.tour__photo img')).toHaveCount(4);
 
     const words = page.locator('[data-moment="word-highlight"] .mo-w');
     expect(await words.count()).toBeGreaterThan(10);
@@ -105,7 +136,9 @@ test.describe('decoration', () => {
     expect(await garlands.count()).toBeGreaterThanOrEqual(8);
     for (const garland of await garlands.all()) {
       await expect(garland).toHaveAttribute('aria-hidden', 'true');
-      await expect(garland.locator('svg')).toHaveCount(1);
+      // a garland CSS leaves out on narrow screens (the tour's) has nothing to draw into
+      const shown = await garland.evaluate((box) => getComputedStyle(box).display !== 'none');
+      await expect(garland.locator('svg')).toHaveCount(shown ? 1 : 0);
     }
     for (const doodle of await page.locator('img.doodle').all()) {
       await expect(doodle).toHaveAttribute('alt', '');
