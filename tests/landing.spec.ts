@@ -57,37 +57,104 @@ test.describe('motion', () => {
     await expect(title).toHaveText('The Holiday Edit Pop-up tuyển khoảng 30 local brand');
   });
 
-  test('both scroll moments mount', async ({ page }) => {
+  test('the statement moment mounts', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '2');
+    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '1');
     await expect(page.locator('[data-moment][data-moment-failed]')).toHaveCount(0);
   });
 
   test('the pinned tour starts at the top of its section, with no empty screen above it', async ({ page }) => {
     await page.goto('/');
-    const tour = page.locator('[data-moment="photo-chapters"]');
+    const tour = page.locator('[data-tour]');
     await expect(tour).toHaveClass(/is-live/);
 
     await tour.evaluate((section) => window.scrollTo(0, (section as HTMLElement).offsetTop));
-    const top = await tour.locator('.mo-ph').evaluate((box) => box.getBoundingClientRect().top);
-    expect(Math.abs(top)).toBeLessThanOrEqual(1);
+    const pin = tour.locator('.tour__pin');
+    await expect.poll(() => pin.evaluate((box) => Math.abs(box.getBoundingClientRect().top))).toBeLessThanOrEqual(1);
   });
 
-  test('reduced motion shows every chapter and the whole statement at rest', async ({ page }) => {
+  test('scrolling through the tour lays each polaroid on the pile and shows its room', async ({ page }) => {
+    await page.goto('/');
+    const tour = page.locator('[data-tour]');
+    await expect(tour).toHaveClass(/is-live/);
+
+    // Past the first drop (about 1 / 3.4 of the travel) but before the second photo is halfway
+    await tour.evaluate((section) => {
+      const travel = section.getBoundingClientRect().height - window.innerHeight;
+      window.scrollTo(0, (section as HTMLElement).offsetTop + travel * 0.4);
+    });
+    const chapters = tour.locator('.tour__ch');
+    await expect(chapters.nth(1)).toHaveClass(/is-on/);
+    await expect(tour.locator('.tour__ch.is-on')).toHaveCount(1);
+    await expect(chapters.nth(1).locator('.tour__photo')).toHaveAttribute('style', /--drop-y: 0\.0px/);
+    await expect(chapters.nth(1).getByRole('heading', { level: 3 })).toHaveCSS('opacity', '1');
+  });
+
+  test('in-page links glide to their section and move keyboard focus there', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Xem khu vực và giá' }).click();
+    const zones = page.locator('#khu-vuc');
+    await expect(zones).toBeFocused();
+    await expect(zones).toBeInViewport();
+    expect(new URL(page.url()).hash).toBe('#khu-vuc');
+  });
+
+  test('reduced motion shows every room and the whole statement at rest, without smooth scrolling', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.locator('html')).not.toHaveClass(/m-enter/);
-    await expect(page.locator('html')).toHaveAttribute('data-moments-ready', '2');
+    const html = page.locator('html');
+    await expect(html).not.toHaveClass(/m-enter/);
+    await expect(html).not.toHaveClass(/lenis/);
+    await expect(html).toHaveAttribute('data-moments-ready', '1');
 
-    const tour = page.locator('[data-moment="photo-chapters"]');
+    const tour = page.locator('[data-tour]');
     await expect(tour).not.toHaveClass(/is-live/);
     for (const name of ['Phòng kính mặt trước', 'Sân giếng trời', 'Sảnh trong', 'Phòng lounge trên lầu']) {
       await expect(tour.getByRole('heading', { level: 3, name })).toBeVisible();
     }
+    await expect(tour.locator('.tour__photo img')).toHaveCount(4);
 
     const words = page.locator('[data-moment="word-highlight"] .mo-w');
     expect(await words.count()).toBeGreaterThan(10);
     await expect(page.locator('[data-moment="word-highlight"] .mo-w:not(.is-on)')).toHaveCount(0);
+  });
+});
+
+test.describe('section reveal', () => {
+  test('a section reveals its contents once it scrolls into view', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/reveal-ready/);
+    const requirements = page.locator('.requirements');
+    await expect(requirements).not.toHaveClass(/is-revealed/);
+
+    await requirements.scrollIntoViewIfNeeded();
+    await expect(requirements).toHaveClass(/is-revealed/);
+    for (const card of await requirements.locator('.note-card').all()) {
+      await expect(card).toHaveCSS('opacity', '1');
+    }
+  });
+
+  test('a page opened at #dang-ky shows the register call', async ({ page }) => {
+    await page.goto('/#dang-ky');
+    await expect(page.locator('.footer')).toHaveClass(/is-revealed/);
+    await expect(page.getByRole('link', { name: /Mở form đăng ký/ })).toHaveCSS('opacity', '1');
+  });
+
+  test('keyboard focus shows a section before it is scrolled into view', async ({ page }) => {
+    await page.goto('/');
+    const zone = page.locator('button[data-zone="A1"]');
+    await zone.focus();
+    await expect(page.locator('.zones')).toHaveClass(/is-revealed/);
+    await expect(zone).toHaveCSS('opacity', '1');
+  });
+
+  test('reduced motion hides nothing', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/reveal-ready/);
+    await expect(page.locator('.benefits [data-reveal]').first()).toHaveCSS('opacity', '1');
   });
 });
 
@@ -105,10 +172,13 @@ test.describe('decoration', () => {
     expect(await garlands.count()).toBeGreaterThanOrEqual(8);
     for (const garland of await garlands.all()) {
       await expect(garland).toHaveAttribute('aria-hidden', 'true');
-      await expect(garland.locator('svg')).toHaveCount(1);
+      // a garland CSS leaves out on narrow screens (the tour's) has nothing to draw into
+      const shown = await garland.evaluate((box) => getComputedStyle(box).display !== 'none');
+      await expect(garland.locator('svg')).toHaveCount(shown ? 1 : 0);
     }
-    for (const doodle of await page.locator('img.doodle').all()) {
-      await expect(doodle).toHaveAttribute('alt', '');
+    for (const doodle of await page.locator('.doodle').all()) {
+      await expect(doodle).toHaveAttribute('aria-hidden', 'true');
+      await expect(doodle.locator('img')).toHaveAttribute('alt', '');
     }
     await expect(page.getByRole('heading', { level: 2, name: 'Đăng ký giữ chỗ', exact: true })).toBeVisible();
   });
@@ -119,6 +189,69 @@ test.describe('decoration', () => {
     const item = page.locator('.zones .garland__item').first();
     await item.scrollIntoViewIfNeeded();
     await expect(item).toHaveCSS('animation-name', 'none');
+    const drawing = page.locator('.zones > .doodle img').first();
+    await drawing.scrollIntoViewIfNeeded();
+    await expect(drawing).toHaveCSS('animation-name', 'none');
+  });
+
+  test('corner drawings move only while they are on screen', async ({ page }) => {
+    await page.goto('/');
+    const balloon = page.locator('.benefits > .doodle').first();
+    await expect(balloon).not.toHaveAttribute('data-decor-live');
+    await balloon.scrollIntoViewIfNeeded();
+    await expect(balloon).toHaveAttribute('data-decor-live');
+    await expect(balloon.locator('img')).toHaveCSS('animation-play-state', 'running');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(balloon).not.toHaveAttribute('data-decor-live');
+    await expect(balloon.locator('img')).toHaveCSS('animation-play-state', 'paused');
+  });
+
+  test('phones keep one corner drawing per section and two in the hero', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobile only');
+    await page.goto('/');
+    const [hero, ...sections] = await page.evaluate(() =>
+      [...document.querySelectorAll('main > section, body > footer')].map(
+        (section) =>
+          [...section.querySelectorAll('.doodle:not(.doodle--inline, .doodle--corner)')].filter(
+            (doodle) => getComputedStyle(doodle).display !== 'none',
+          ).length,
+      ),
+    );
+    expect(hero).toBe(2);
+    expect(Math.max(...sections)).toBeLessThanOrEqual(1);
+    await expect(page.locator('.hero__snap')).toBeHidden();
+  });
+
+  test('the hero pile drifts with the mouse pointer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'needs a mouse');
+    await page.goto('/');
+    await expect(page.locator('.hero__snap img')).toBeVisible();
+    // the scripts have run (the section reveal marks the page when it is ready)
+    await expect(page.locator('html')).toHaveClass(/reveal-ready/);
+    const balloon = page.locator('.hero__deco--balloon');
+    const box = await page.locator('.hero').boundingBox();
+    if (!box) throw new Error('the hero has no box');
+    await page.mouse.move(box.x + box.width - 10, box.y + 400);
+    await expect.poll(() => balloon.evaluate((el) => getComputedStyle(el).translate)).not.toMatch(/^(none|0px)$/);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
+    await expect.poll(() => balloon.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px)$/);
+  });
+
+  test('the hero pile stays put under reduced motion', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'needs a mouse');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const box = await page.locator('.hero').boundingBox();
+    if (!box) throw new Error('the hero has no box');
+    await page.mouse.move(box.x + box.width - 10, box.y + 400);
+    await expect(page.locator('.hero')).not.toHaveAttribute('style', /--hero-x/);
+    await expect(page.locator('.hero__deco--balloon img')).toHaveCSS('animation-name', 'none');
+  });
+
+  test('drawings in the side margins never widen the page', async ({ page }) => {
+    await page.goto('/');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 

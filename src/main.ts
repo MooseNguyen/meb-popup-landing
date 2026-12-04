@@ -1,9 +1,13 @@
 import './style.css';
-import { setupGarlands } from './decor';
+import { setupDoodles, setupGarlands } from './decor';
 import { playHeroEntrance } from './hero-entrance';
+import { setupHeroParallax } from './hero-parallax';
+import { setupReveal } from './reveal';
 import { createZonePicker } from './zone-picker';
 import { setupZoneMap } from './zone-map';
+import { setupSmoothScroll } from './smooth-scroll';
 import { setupStickyCta } from './sticky-cta';
+import { setupTourStack } from './tour-stack';
 
 // Vendored, unbundled taste-skill moments (MIT, see public/vendor/taste-moments).
 // Running the loader mounts every [data-moment] section. Each moment rests in
@@ -15,7 +19,20 @@ if (heroTitle) {
   playHeroEntrance(heroTitle);
 }
 
+const hero = document.querySelector<HTMLElement>('.hero');
+if (hero) {
+  setupHeroParallax(hero);
+}
+
 setupGarlands();
+setupDoodles();
+setupSmoothScroll();
+setupReveal();
+
+const tour = document.querySelector<HTMLElement>('[data-tour]');
+if (tour) {
+  setupTourStack(tour);
+}
 
 const zoneList = document.querySelector<HTMLElement>('.zone-list');
 const zoneMap = document.querySelector<HTMLElement>('.zone-map');
