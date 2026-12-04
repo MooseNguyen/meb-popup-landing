@@ -8,7 +8,7 @@
       name="description"
       content="Pop-up 3 ngày 15–17/1/2027 tại Daynee Coffee & Bar, 5 Trần Quý Khoách, Tân Định. Meb club tìm khoảng 30 local brand thời trang, phụ kiện và quà tặng. Xem khu vực, giá và đăng ký."
     />
-    <meta name="theme-color" content="#F6D6DE" />
+    <meta name="theme-color" content="#F9EEDF" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="__SITE_URL__/" />
 
@@ -50,316 +50,478 @@
         "organizer": { "@type": "Organization", "name": "Meb club", "url": "https://www.instagram.com/meb.clubb/" }
       }
     </script>
+    <script>
+      (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var root = document.documentElement;
+        root.classList.add('m-enter');
+        setTimeout(function () {
+          root.classList.add('m-enter-done');
+        }, 700);
+      })();
+    </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Bỏ qua, đến nội dung chính</a>
-
-    <header class="topbar">
-      <p class="topbar__brand">Meb club</p>
-      <a class="topbar__ig" href="https://www.instagram.com/meb.clubb/" target="_blank" rel="noopener noreferrer"
-        >@meb.clubb</a
-      >
+    <header class="topbar nav">
+      <a class="skip-link" href="#main">Bỏ qua, đến nội dung chính</a>
+      <div class="wrap topbar__wrap">
+        <p class="topbar__brand">Meb club</p>
+        <a class="topbar__ig" href="https://www.instagram.com/meb.clubb/" target="_blank" rel="noopener noreferrer"
+          >@meb.clubb</a
+        >
+      </div>
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero__text">
-          <p class="hero__kicker">Meb club mời brand tham gia pop-up</p>
-          <h1 id="hero-title" class="hero__title">The Holiday Edit</h1>
-          <p class="hero__lead">
-            Ba ngày mua sắm dịp cuối năm, khoảng 30 brand, trong một quán cà phê nhiều cây xanh ở trung tâm thành phố.
+      <section class="hero" data-enter aria-labelledby="hero-title">
+        <div class="wrap">
+          <div class="hero__text hero-text">
+            <h1 id="hero-title" class="hero__title">
+              The Holiday Edit <span class="hero__title-sub">Pop-up tuyển khoảng 30 local brand</span>
+            </h1>
+            <p class="hero__lead">
+              Ba ngày mua sắm cuối năm của Meb club, trong một quán cà phê nhiều cây xanh ở trung tâm thành phố.
+            </p>
+
+            <dl class="hero__facts">
+              <div>
+                <dt>Ngày</dt>
+                <dd>
+                  Thứ Sáu <time datetime="2027-01-15">15</time> đến Chủ nhật <time datetime="2027-01-17">17</time>,
+                  tháng 1 năm 2027
+                </dd>
+              </div>
+              <div>
+                <dt>Địa điểm</dt>
+                <dd>
+                  Daynee Coffee &amp; Bar,
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&amp;query=Daynee%20Coffee%20%26%20Bar%205%20Tr%E1%BA%A7n%20Qu%C3%BD%20Kho%C3%A1ch"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >5 Trần Quý Khoách, P. Tân Định, TP.HCM</a
+                  >
+                </dd>
+              </div>
+            </dl>
+
+            <div class="hero__actions">
+              <a
+                class="button button--primary"
+                href="__REGISTER_FORM_URL__"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-register-link
+                >Đăng ký tham gia<span class="visually-hidden"> (mở Google Form trong tab mới)</span></a
+              >
+              <a class="button button--ghost" href="#khu-vuc">Xem khu vực và giá</a>
+            </div>
+          </div>
+
+          <figure class="hero__photo polaroid polaroid--tilt-right" data-enter-media>
+            <div class="garland garland--bunting" data-garland="bunting" aria-hidden="true"></div>
+            <picture>
+              <source
+                type="image/avif"
+                srcset="/images/venue-vines-640.avif 640w, /images/venue-vines-1280.avif 1280w"
+                sizes="(min-width: 960px) 40vw, 90vw"
+              />
+              <img
+                src="/images/venue-vines-640.webp"
+                srcset="/images/venue-vines-640.webp 640w, /images/venue-vines-1280.webp 1280w"
+                sizes="(min-width: 960px) 40vw, 90vw"
+                width="640"
+                height="480"
+                alt="Sân giếng trời của Daynee với dây leo rủ xuống trước sảnh trong"
+                fetchpriority="high"
+              />
+            </picture>
+            <span class="sticker" aria-hidden="true">15–17/1</span>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section brands has-garland" aria-labelledby="brands-title">
+        <div class="garland garland--chain" data-garland="chain" aria-hidden="true"></div>
+        <div class="wrap brands__inner">
+          <div class="brands__text paper-sheet">
+            <img class="doodle doodle--corner" src="/decor/rack.svg" alt="" width="160" height="140" loading="lazy" />
+            <h2 id="brands-title">Meb đang tìm brand nào</h2>
+            <ul class="brands__list">
+              <li><strong>Thời trang local</strong> nữ và nam</li>
+              <li><strong>Phụ kiện</strong>: túi, giày dép, trang sức</li>
+              <li><strong>Quà tặng</strong>: nến, sổ tay custom và các món nhỏ xinh</li>
+            </ul>
+            <p class="brands__note">
+              Brand được chọn lọc để cả không gian đồng đều về thẩm mỹ. Brand mới, chưa từng tham gia pop-up, Meb hỗ trợ
+              từ đầu đến cuối.
+            </p>
+          </div>
+          <picture class="brands__photo photo-frame">
+            <source
+              type="image/avif"
+              srcset="/images/zone-a2-entrance-640.avif 640w, /images/zone-a2-entrance-1280.avif 1280w"
+              sizes="(min-width: 720px) 50vw, 90vw"
+            />
+            <img
+              src="/images/zone-a2-entrance-640.webp"
+              srcset="/images/zone-a2-entrance-640.webp 640w, /images/zone-a2-entrance-1280.webp 1280w"
+              sizes="(min-width: 720px) 50vw, 90vw"
+              width="640"
+              height="1385"
+              loading="lazy"
+              decoding="async"
+              alt="Sân giếng trời nhìn vào phòng kính khu A1, bàn trắng và cây xanh"
+            />
+          </picture>
+        </div>
+      </section>
+
+      <section class="section tour" data-moment="photo-chapters" aria-labelledby="tour-title">
+        <div class="wrap mo-ph">
+          <div class="garland garland--stars" data-garland="stars" aria-hidden="true"></div>
+          <div class="mo-ph__head">
+            <h2 id="tour-title">Một vòng Daynee</h2>
+            <p>Bốn không gian để đặt booth, từ phòng kính mặt trước lên tới phòng lounge trên lầu.</p>
+          </div>
+          <ol class="mo-ph__list">
+            <li class="mo-ph__ch">
+              <figure class="mo-ph__pic">
+                <img
+                  src="/images/zone-a1-room-1280.webp"
+                  srcset="/images/zone-a1-room-640.webp 640w, /images/zone-a1-room-1280.webp 1280w"
+                  sizes="(min-width: 640px) 76rem, 100vw"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Phòng kính khu A1: sàn gạch kem, ghế xanh lá và bể cá"
+                />
+              </figure>
+              <h3>Phòng kính mặt trước</h3>
+              <p>Khu A1. Sàn gạch kem, ghế xanh và bể cá; vách kính nhìn thẳng ra sân giếng trời.</p>
+            </li>
+            <li class="mo-ph__ch">
+              <figure class="mo-ph__pic">
+                <img
+                  src="/images/zone-a2-courtyard-1280.webp"
+                  srcset="/images/zone-a2-courtyard-640.webp 640w, /images/zone-a2-courtyard-1280.webp 1280w"
+                  sizes="(min-width: 640px) 76rem, 100vw"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Sân giếng trời khu A2: nền đá, cây lớn và cầu thang lên lầu"
+                />
+              </figure>
+              <h3>Sân giếng trời</h3>
+              <p>Khu A2. Cây lớn giữa sân, dây leo rủ xuống, sáng từ mái kính phía trên.</p>
+            </li>
+            <li class="mo-ph__ch">
+              <figure class="mo-ph__pic">
+                <img
+                  src="/images/zone-b-hall-wide-1280.webp"
+                  srcset="/images/zone-b-hall-wide-640.webp 640w, /images/zone-b-hall-wide-1280.webp 1280w"
+                  sizes="(min-width: 640px) 76rem, 100vw"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Sảnh trong khu B: sàn gạch sáng, bàn cao và dây kim tuyến trên tường"
+                />
+              </figure>
+              <h3>Sảnh trong</h3>
+              <p>Khu B1 và B2. Sảnh trong nhà có máy lạnh, bàn cao và dây kim tuyến trên tường.</p>
+            </li>
+            <li class="mo-ph__ch">
+              <figure class="mo-ph__pic">
+                <img
+                  src="/images/zone-c-lounge-1280.webp"
+                  srcset="/images/zone-c-lounge-640.webp 640w, /images/zone-c-lounge-1280.webp 1280w"
+                  sizes="(min-width: 640px) 76rem, 100vw"
+                  width="1280"
+                  height="2266"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Phòng lounge trên lầu khu C với ghế đỏ và ghế sọc xanh trắng"
+                />
+              </figure>
+              <h3>Phòng lounge trên lầu</h3>
+              <p>Khu C1 đến C3. Lên bằng cầu thang ở sân giếng trời; ghế đỏ, ghế sọc xanh trắng và rèm voan.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section zones has-garland" id="khu-vuc" aria-labelledby="zones-title">
+        <div class="garland garland--bunting" data-garland="bunting" aria-hidden="true"></div>
+        <div class="wrap">
+          <h2 id="zones-title">Chọn khu, xem giá</h2>
+          <p class="zones__intro">
+            Giá tính cho một slot mỗi ngày. Một slot là một sào, một bàn hoặc một kệ; muốn thêm sào, bàn hay kệ thì tính
+            thêm slot.
           </p>
 
-          <dl class="hero__facts">
-            <div>
-              <dt>Ngày</dt>
-              <dd>
-                <time datetime="2027-01-15">15</time>, <time datetime="2027-01-16">16</time> và
-                <time datetime="2027-01-17">17</time> tháng 1, 2027
-              </dd>
+          <div class="zone-explorer">
+            <div class="zone-map" data-state="idle">
+              <div
+                class="zone-map__stage"
+                role="img"
+                aria-label="Sơ đồ 3D quán Daynee: khu A ở mặt trước và sân giếng trời, khu B ở sảnh trong, khu C trên lầu. Dùng danh sách khu để chọn bằng bàn phím."
+              ></div>
+              <p class="zone-map__status" aria-live="polite">Sơ đồ 3D sẽ tải khi bạn cuộn tới.</p>
+              <button class="zone-map__retry" type="button" hidden>Tải lại sơ đồ</button>
+              <p class="zone-map__hint">Kéo ngang để xoay, chạm vào một khu để chọn.</p>
             </div>
-            <div>
-              <dt>Địa điểm</dt>
-              <dd>
-                Daynee Coffee &amp; Bar,
-                <a
-                  href="https://www.google.com/maps/search/?api=1&amp;query=Daynee%20Coffee%20%26%20Bar%205%20Tr%E1%BA%A7n%20Qu%C3%BD%20Kho%C3%A1ch"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >5 Trần Quý Khoách, P. Tân Định, TP.HCM</a
-                >
-              </dd>
-            </div>
-          </dl>
 
-          <div class="hero__actions">
+            <div class="zone-list">
+              <p class="zone-list__selected" aria-live="polite" data-zone-summary>Chưa chọn khu nào.</p>
+
+              <section class="zone-area" aria-labelledby="area-a">
+                <h3 id="area-a">Khu A <span>vị trí đẹp nhất</span></h3>
+                <p class="zone-area__where">Phòng kính mặt trước và sân giếng trời có cây lớn.</p>
+                <div class="zone-area__options">
+                  <button class="zone" type="button" data-zone="A1" aria-pressed="false">
+                    <span class="zone__id">A1</span><span class="zone__where">Phòng kính mặt trước</span
+                    ><span class="zone__price">900.000đ / ngày</span>
+                  </button>
+                  <button class="zone" type="button" data-zone="A2" aria-pressed="false">
+                    <span class="zone__id">A2</span><span class="zone__where">Sân giếng trời</span
+                    ><span class="zone__price">900.000đ / ngày</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="zone-area" aria-labelledby="area-b">
+                <h3 id="area-b">Khu B <span>sảnh trong</span></h3>
+                <p class="zone-area__where">Sảnh có máy lạnh phía sau sân giếng trời.</p>
+                <div class="zone-area__options">
+                  <button class="zone" type="button" data-zone="B1" aria-pressed="false">
+                    <span class="zone__id">B1</span><span class="zone__where">Sảnh trong</span
+                    ><span class="zone__price">800.000đ / ngày</span>
+                  </button>
+                  <button class="zone" type="button" data-zone="B2" aria-pressed="false">
+                    <span class="zone__id">B2</span><span class="zone__where">Sảnh trong</span
+                    ><span class="zone__price">700.000đ / ngày</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="zone-area" aria-labelledby="area-c">
+                <h3 id="area-c">Khu C <span>trên lầu</span></h3>
+                <p class="zone-area__where">Phòng lounge tầng trên, đi lên bằng cầu thang ở sân giếng trời.</p>
+                <div class="zone-area__options">
+                  <button class="zone" type="button" data-zone="C1" aria-pressed="false">
+                    <span class="zone__id">C1</span><span class="zone__where">Trên lầu</span
+                    ><span class="zone__price">650.000đ / ngày</span>
+                  </button>
+                  <button class="zone" type="button" data-zone="C2" aria-pressed="false">
+                    <span class="zone__id">C2</span><span class="zone__where">Trên lầu</span
+                    ><span class="zone__price">600.000đ / ngày</span>
+                  </button>
+                  <button class="zone" type="button" data-zone="C3" aria-pressed="false">
+                    <span class="zone__id">C3</span><span class="zone__where">Trên lầu</span
+                    ><span class="zone__price">500.000đ / ngày</span>
+                  </button>
+                </div>
+              </section>
+
+              <ul class="zone-rules">
+                <li>Ngoài phí slot, Meb nhận 5% tổng doanh thu brand bán được trong 3 ngày.</li>
+                <li>Brand tự chuẩn bị sào đúng kích thước quy định, hoặc thuê sào của Meb.</li>
+                <li>Brand chuẩn bị poster để gắn lên sào của mình.</li>
+              </ul>
+              <p class="zone-list__disclaimer">
+                Sơ đồ chỉ minh hoạ vị trí tương đối giữa các khu. Chỗ đặt slot cụ thể sẽ được Meb xác nhận khi xếp
+                booth.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section statement has-garland" data-moment="word-highlight" aria-label="Vì sao nên tham gia">
+        <div class="garland garland--ribbon" data-garland="ribbon" aria-hidden="true"></div>
+        <div class="wrap">
+          <p class="mo-wh__text">
+            Ba ngày, khoảng 30 brand được chọn lọc, một quán nhiều cây xanh giữa <strong>Tân Định</strong>. Meb lo quảng
+            cáo, KOL và hình ảnh mỗi ngày; brand chỉ cần lo booth của mình.
+          </p>
+        </div>
+      </section>
+
+      <section class="section requirements has-garland" aria-labelledby="requirements-title">
+        <div class="garland garland--stars" data-garland="stars" aria-hidden="true"></div>
+        <div class="wrap">
+          <h2 id="requirements-title">
+            Brand cần chuẩn bị gì<img
+              class="doodle doodle--inline"
+              src="/decor/table.svg"
+              alt=""
+              width="160"
+              height="130"
+              loading="lazy"
+            />
+          </h2>
+          <div class="requirements__grid">
+            <picture class="requirements__photo photo-frame">
+              <source
+                type="image/avif"
+                srcset="/images/zone-a1-aquarium-640.avif 640w, /images/zone-a1-aquarium-1280.avif 1280w"
+                sizes="(min-width: 720px) 50vw, 90vw"
+              />
+              <img
+                src="/images/zone-a1-aquarium-640.webp"
+                srcset="/images/zone-a1-aquarium-640.webp 640w, /images/zone-a1-aquarium-1280.webp 1280w"
+                sizes="(min-width: 720px) 50vw, 90vw"
+                width="640"
+                height="1127"
+                loading="lazy"
+                decoding="async"
+                alt="Phòng kính khu A1 với bể cá, ghế xanh và cầu thang lên lầu phía sau"
+              />
+            </picture>
+            <article class="note-card">
+              <h3>Truyền thông</h3>
+              <ul>
+                <li>
+                  Đăng ít nhất 3 bài hoặc story về sự kiện trên kênh chính thức của brand (Instagram, Facebook, TikTok,
+                  Threads), kèm hashtag chung của @meb.clubb.
+                </li>
+                <li>
+                  Gửi Meb logo chất lượng cao và ảnh hoặc lookbook tiêu biểu (nếu có) trong vòng 2 ngày sau khi xác nhận
+                  tham gia.
+                </li>
+              </ul>
+            </article>
+            <article class="note-card">
+              <h3>Trưng bày</h3>
+              <table class="sizes">
+                <caption>
+                  Kích thước trưng bày tối đa
+                </caption>
+                <tbody>
+                  <tr>
+                    <th scope="row">Sào</th>
+                    <td>150 × 150 cm</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kệ</th>
+                    <td>50 × 150 cm</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Bàn</th>
+                    <td>60 × 150 cm</td>
+                  </tr>
+                </tbody>
+              </table>
+              <ul>
+                <li>Luôn có 1–2 người trực booth suốt giờ mở cửa để tư vấn và hỗ trợ thanh toán.</li>
+                <li>
+                  Giữ không gian sạch sẽ; không dán băng keo lên tường hoặc kính của quán. Cần dán thì báo Meb trước.
+                </li>
+              </ul>
+            </article>
+            <article class="note-card">
+              <h3>Vận hành và thanh toán</h3>
+              <ul>
+                <li>Brand tự lo phương thức thanh toán tại booth; nên có sẵn standee mã QR.</li>
+                <li>
+                  Brand tự chịu trách nhiệm về hàng hoá, doanh thu và chính sách đổi trả với khách mua tại sự kiện.
+                </li>
+                <li>Đối soát số lượng sản phẩm lúc mở cửa và lúc đóng cửa mỗi ngày.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section benefits has-garland" aria-labelledby="benefits-title">
+        <div class="garland garland--chain" data-garland="chain" aria-hidden="true"></div>
+        <div class="wrap benefits__inner">
+          <div class="paper-sheet">
+            <img class="doodle doodle--corner" src="/decor/star.svg" alt="" width="100" height="100" loading="lazy" />
+            <h2 id="benefits-title">Meb hỗ trợ brand những gì</h2>
+            <ul class="benefits__list">
+              <li>Mỗi ngày tặng brand một món nước trong menu.</li>
+              <li>Quay video (Pocket 3) và chụp ảnh booth, gửi brand đăng ngay trong ngày.</li>
+              <li>Chạy quảng cáo cho pop-up trước, trong 3 ngày diễn ra và sau sự kiện.</li>
+              <li>Mời các brand lớn và KOL có sức hút đăng bài, kéo thêm khách qua mạng xã hội.</li>
+              <li>Địa điểm ở trung tâm, xung quanh là phố mua sắm, vui chơi và ăn uống.</li>
+              <li>Làm việc trực tiếp với ban quản lý quán, không qua trung gian.</li>
+            </ul>
+            <a class="button button--ghost" href="#dang-ky">Đến phần đăng ký</a>
+          </div>
+          <picture class="benefits__photo photo-frame">
+            <source
+              type="image/avif"
+              srcset="/images/zone-a2-from-above-640.avif 640w, /images/zone-a2-from-above-1280.avif 1280w"
+              sizes="(min-width: 720px) 50vw, 90vw"
+            />
+            <img
+              src="/images/zone-a2-from-above-640.webp"
+              srcset="/images/zone-a2-from-above-640.webp 640w, /images/zone-a2-from-above-1280.webp 1280w"
+              sizes="(min-width: 720px) 50vw, 90vw"
+              width="640"
+              height="1135"
+              loading="lazy"
+              decoding="async"
+              alt="Sân giếng trời nhìn từ trên lầu xuống, bàn trắng giữa cây xanh"
+            />
+          </picture>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer closing has-garland">
+      <div class="garland garland--bunting" data-garland="bunting" aria-hidden="true"></div>
+      <div class="wrap footer__wrap">
+        <section class="register" id="dang-ky" aria-labelledby="register-title">
+          <div class="register__text">
+            <h2 id="register-title">
+              Đăng ký giữ chỗ<img
+                class="doodle doodle--inline"
+                src="/decor/bow.svg"
+                alt=""
+                width="120"
+                height="100"
+                loading="lazy"
+              />
+            </h2>
+            <p>Điền form đăng ký và chọn khu bạn muốn. Form mở trong tab mới.</p>
+            <p class="register__contact">
+              Cần hỏi thêm? Nhắn Meb qua Instagram
+              <a href="https://www.instagram.com/meb.clubb/" target="_blank" rel="noopener noreferrer">@meb.clubb</a>.
+            </p>
             <a
-              class="button button--primary"
+              class="button button--primary button--large"
               href="__REGISTER_FORM_URL__"
               target="_blank"
               rel="noopener noreferrer"
               data-register-link
-              >Đăng ký tham gia<span class="visually-hidden"> (mở Google Form trong tab mới)</span></a
+              >Mở form đăng ký<span class="visually-hidden"> (Google Form, tab mới)</span></a
             >
-            <a class="button button--ghost" href="#khu-vuc">Xem khu vực và giá</a>
           </div>
-        </div>
-
-        <figure class="hero__photo polaroid polaroid--tilt-right">
-          <picture>
+          <picture class="register__photo photo-frame">
             <source
               type="image/avif"
-              srcset="/images/venue-vines-640.avif 640w, /images/venue-vines-1280.avif 1280w"
-              sizes="(min-width: 960px) 40vw, 90vw"
+              srcset="/images/zone-c-stairs-640.avif 640w, /images/zone-c-stairs-1280.avif 1280w"
+              sizes="(min-width: 720px) 50vw, 90vw"
             />
             <img
-              src="/images/venue-vines-640.webp"
-              srcset="/images/venue-vines-640.webp 640w, /images/venue-vines-1280.webp 1280w"
-              sizes="(min-width: 960px) 40vw, 90vw"
+              src="/images/zone-c-stairs-640.webp"
+              srcset="/images/zone-c-stairs-640.webp 640w, /images/zone-c-stairs-1280.webp 1280w"
+              sizes="(min-width: 720px) 50vw, 90vw"
               width="640"
-              height="480"
-              alt="Sân giếng trời của Daynee với dây leo rủ xuống trước sảnh trong"
-              fetchpriority="high"
+              height="1131"
+              loading="lazy"
+              decoding="async"
+              alt="Cầu thang từ sân giếng trời lên phòng lounge trên lầu, cây xanh bên lan can"
             />
           </picture>
-          <figcaption>Daynee, nhìn từ sân giếng trời</figcaption>
-          <span class="sticker" aria-hidden="true">15–17/1</span>
-        </figure>
-      </section>
-
-      <section class="section brands" aria-labelledby="brands-title">
-        <h2 id="brands-title">Meb đang tìm brand nào</h2>
-        <ul class="brands__list">
-          <li><strong>Thời trang local</strong> nữ và nam</li>
-          <li><strong>Phụ kiện</strong>: túi, giày dép, trang sức</li>
-          <li><strong>Quà tặng</strong>: nến, sổ tay custom và các món nhỏ xinh</li>
-        </ul>
-        <p class="brands__note">
-          Brand được chọn lọc để cả không gian đồng đều về thẩm mỹ. Brand mới, chưa từng tham gia pop-up, Meb hỗ trợ từ
-          đầu đến cuối.
-        </p>
-      </section>
-
-      <section class="section zones" id="khu-vuc" aria-labelledby="zones-title">
-        <h2 id="zones-title">Chọn khu, xem giá</h2>
-        <p class="zones__intro">
-          Giá tính cho một slot mỗi ngày. Một slot là một sào, một bàn hoặc một kệ; muốn thêm sào, bàn hay kệ thì tính
-          thêm slot.
-        </p>
-
-        <div class="zone-explorer">
-          <div class="zone-map" data-state="idle">
-            <div
-              class="zone-map__stage"
-              role="img"
-              aria-label="Sơ đồ 3D quán Daynee: khu A ở mặt trước và sân giếng trời, khu B ở sảnh trong, khu C trên lầu. Dùng danh sách khu để chọn bằng bàn phím."
-            ></div>
-            <p class="zone-map__status" aria-live="polite">Sơ đồ 3D sẽ tải khi bạn cuộn tới.</p>
-            <button class="zone-map__retry" type="button" hidden>Tải lại sơ đồ</button>
-            <p class="zone-map__hint">Kéo ngang để xoay, chạm vào một khu để chọn.</p>
-          </div>
-
-          <div class="zone-list">
-            <p class="zone-list__selected" aria-live="polite" data-zone-summary>Chưa chọn khu nào.</p>
-
-            <section class="zone-area" aria-labelledby="area-a">
-              <h3 id="area-a">Khu A <span>vị trí đẹp nhất</span></h3>
-              <p class="zone-area__where">Phòng kính mặt trước và sân giếng trời có cây lớn.</p>
-              <div class="zone-area__options">
-                <button class="zone" type="button" data-zone="A1" aria-pressed="false">
-                  <span class="zone__id">A1</span><span class="zone__where">Phòng kính mặt trước</span
-                  ><span class="zone__price">900.000đ / ngày</span>
-                </button>
-                <button class="zone" type="button" data-zone="A2" aria-pressed="false">
-                  <span class="zone__id">A2</span><span class="zone__where">Sân giếng trời</span
-                  ><span class="zone__price">900.000đ / ngày</span>
-                </button>
-              </div>
-              <div class="zone-area__photos">
-                <picture class="polaroid polaroid--small">
-                  <source type="image/avif" srcset="/images/zone-a1-room-640.avif" />
-                  <img
-                    src="/images/zone-a1-room-640.webp"
-                    width="640"
-                    height="480"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Khu A1: phòng kính sàn gạch kem, ghế xanh lá và bể cá"
-                  />
-                </picture>
-                <picture class="polaroid polaroid--small polaroid--tilt-left">
-                  <source type="image/avif" srcset="/images/zone-a2-courtyard-640.avif" />
-                  <img
-                    src="/images/zone-a2-courtyard-640.webp"
-                    width="640"
-                    height="480"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Khu A2: sân giếng trời lát đá, cây lớn và cầu thang lên lầu"
-                  />
-                </picture>
-              </div>
-            </section>
-
-            <section class="zone-area" aria-labelledby="area-b">
-              <h3 id="area-b">Khu B <span>sảnh trong</span></h3>
-              <p class="zone-area__where">Sảnh có máy lạnh phía sau sân giếng trời.</p>
-              <div class="zone-area__options">
-                <button class="zone" type="button" data-zone="B1" aria-pressed="false">
-                  <span class="zone__id">B1</span><span class="zone__where">Sảnh trong</span
-                  ><span class="zone__price">800.000đ / ngày</span>
-                </button>
-                <button class="zone" type="button" data-zone="B2" aria-pressed="false">
-                  <span class="zone__id">B2</span><span class="zone__where">Sảnh trong</span
-                  ><span class="zone__price">700.000đ / ngày</span>
-                </button>
-              </div>
-              <div class="zone-area__photos">
-                <picture class="polaroid polaroid--small polaroid--tilt-right">
-                  <source type="image/avif" srcset="/images/zone-b-hall-640.avif" />
-                  <img
-                    src="/images/zone-b-hall-640.webp"
-                    width="640"
-                    height="480"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Khu B: sảnh trong sàn gạch sáng, nhìn ra sân giếng trời"
-                  />
-                </picture>
-              </div>
-            </section>
-
-            <section class="zone-area" aria-labelledby="area-c">
-              <h3 id="area-c">Khu C <span>trên lầu</span></h3>
-              <p class="zone-area__where">Phòng lounge tầng trên, đi lên bằng cầu thang ở sân giếng trời.</p>
-              <div class="zone-area__options">
-                <button class="zone" type="button" data-zone="C1" aria-pressed="false">
-                  <span class="zone__id">C1</span><span class="zone__where">Trên lầu</span
-                  ><span class="zone__price">650.000đ / ngày</span>
-                </button>
-                <button class="zone" type="button" data-zone="C2" aria-pressed="false">
-                  <span class="zone__id">C2</span><span class="zone__where">Trên lầu</span
-                  ><span class="zone__price">600.000đ / ngày</span>
-                </button>
-                <button class="zone" type="button" data-zone="C3" aria-pressed="false">
-                  <span class="zone__id">C3</span><span class="zone__where">Trên lầu</span
-                  ><span class="zone__price">500.000đ / ngày</span>
-                </button>
-              </div>
-              <div class="zone-area__photos">
-                <picture class="polaroid polaroid--small polaroid--tilt-left">
-                  <source type="image/avif" srcset="/images/zone-c-lounge-640.avif" />
-                  <img
-                    src="/images/zone-c-lounge-640.webp"
-                    width="640"
-                    height="1133"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Khu C: phòng lounge trên lầu với ghế đỏ và ghế sọc xanh trắng"
-                  />
-                </picture>
-              </div>
-            </section>
-
-            <ul class="zone-rules">
-              <li>Ngoài phí slot, Meb nhận 5% tổng doanh thu brand bán được trong 3 ngày.</li>
-              <li>Brand tự chuẩn bị sào đúng kích thước quy định, hoặc thuê sào của Meb.</li>
-              <li>Brand chuẩn bị poster để gắn lên sào của mình.</li>
-            </ul>
-            <p class="zone-list__disclaimer">
-              Sơ đồ chỉ minh hoạ vị trí tương đối giữa các khu. Chỗ đặt slot cụ thể sẽ được Meb xác nhận khi xếp booth.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section requirements" aria-labelledby="requirements-title">
-        <h2 id="requirements-title">Brand cần chuẩn bị gì</h2>
-        <div class="requirements__grid">
-          <article class="note-card">
-            <h3>Truyền thông</h3>
-            <ul>
-              <li>
-                Đăng ít nhất 3 bài hoặc story về sự kiện trên kênh chính thức của brand (Instagram, Facebook, TikTok,
-                Threads), kèm hashtag chung của @meb.clubb.
-              </li>
-              <li>
-                Gửi Meb logo chất lượng cao và ảnh hoặc lookbook tiêu biểu (nếu có) trong vòng 2 ngày sau khi xác nhận
-                tham gia.
-              </li>
-            </ul>
-          </article>
-          <article class="note-card">
-            <h3>Trưng bày</h3>
-            <table class="sizes">
-              <caption>
-                Kích thước trưng bày tối đa
-              </caption>
-              <tbody>
-                <tr>
-                  <th scope="row">Sào</th>
-                  <td>150 × 150 cm</td>
-                </tr>
-                <tr>
-                  <th scope="row">Kệ</th>
-                  <td>50 × 150 cm</td>
-                </tr>
-                <tr>
-                  <th scope="row">Bàn</th>
-                  <td>60 × 150 cm</td>
-                </tr>
-              </tbody>
-            </table>
-            <ul>
-              <li>Luôn có 1–2 người trực booth suốt giờ mở cửa để tư vấn và hỗ trợ thanh toán.</li>
-              <li>
-                Giữ không gian sạch sẽ; không dán băng keo lên tường hoặc kính của quán. Cần dán thì báo Meb trước.
-              </li>
-            </ul>
-          </article>
-          <article class="note-card">
-            <h3>Vận hành và thanh toán</h3>
-            <ul>
-              <li>Brand tự lo phương thức thanh toán tại booth; nên có sẵn standee mã QR.</li>
-              <li>Brand tự chịu trách nhiệm về hàng hoá, doanh thu và chính sách đổi trả với khách mua tại sự kiện.</li>
-              <li>Đối soát số lượng sản phẩm lúc mở cửa và lúc đóng cửa mỗi ngày.</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-
-      <section class="section benefits" aria-labelledby="benefits-title">
-        <h2 id="benefits-title">Meb hỗ trợ brand những gì</h2>
-        <ul class="benefits__list">
-          <li>Mỗi ngày tặng brand một món nước trong menu.</li>
-          <li>Quay video (Pocket 3) và chụp ảnh booth, gửi brand đăng ngay trong ngày.</li>
-          <li>Chạy quảng cáo cho pop-up trước, trong 3 ngày diễn ra và sau sự kiện.</li>
-          <li>Mời các brand lớn và KOL có sức hút đăng bài, kéo thêm khách qua mạng xã hội.</li>
-          <li>Địa điểm ở trung tâm, xung quanh là phố mua sắm, vui chơi và ăn uống.</li>
-          <li>Làm việc trực tiếp với ban quản lý quán, không qua trung gian.</li>
-        </ul>
-      </section>
-
-      <section class="section register" id="dang-ky" aria-labelledby="register-title">
-        <h2 id="register-title">Đăng ký giữ chỗ</h2>
-        <p>Điền form đăng ký và chọn khu bạn muốn. Form mở trong tab mới.</p>
-        <a
-          class="button button--primary"
-          href="__REGISTER_FORM_URL__"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-register-link
-          >Mở form đăng ký<span class="visually-hidden"> (Google Form, tab mới)</span></a
-        >
-        <p class="register__contact">
-          Cần hỏi thêm? Nhắn Meb qua Instagram
-          <a href="https://www.instagram.com/meb.clubb/" target="_blank" rel="noopener noreferrer">@meb.clubb</a>.
-        </p>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <p>Meb club, The Holiday Edit 2027</p>
+        </section>
+        <p class="footer__legal">Meb club, The Holiday Edit 2027</p>
+      </div>
     </footer>
 
     <a

@@ -1,57 +1,175 @@
-@import '@fontsource/be-vietnam-pro/400.css';
-@import '@fontsource/be-vietnam-pro/600.css';
-
-/* Playpen Sans in one static weight (600), latin + vietnamese only: about
-   105 KB instead of ~500 KB for the variable font with every subset. Its
-   latin-ext file is skipped on purpose: its unicode range overlaps the
+/* Three handwritten faces, each in the weights the page uses and only the latin
+   + vietnamese subsets (about 113 KB in all): Dancing Script for the title and
+   short accents, Patrick Hand for headings and buttons, Mali for reading text.
+   The latin-ext files are skipped on purpose: their unicode range overlaps the
    vietnamese one for "đ", "ư", "ơ" and would be downloaded as well. */
+
 @font-face {
-  font-family: 'Playpen Sans';
+  font-family: 'Dancing Script';
   font-style: normal;
   font-display: swap;
-  font-weight: 600;
-  src: url('@fontsource/playpen-sans/files/playpen-sans-vietnamese-600-normal.woff2') format('woff2');
+  font-weight: 700;
+  src: url('@fontsource/dancing-script/files/dancing-script-vietnamese-700-normal.woff2') format('woff2');
   unicode-range:
     U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309,
     U+0323, U+0329, U+1EA0-1EF9, U+20AB;
 }
 
 @font-face {
-  font-family: 'Playpen Sans';
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('@fontsource/dancing-script/files/dancing-script-latin-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/patrick-hand/files/patrick-hand-vietnamese-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309,
+    U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/mali/files/mali-vietnamese-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309,
+    U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/mali/files/mali-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Mali';
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/playpen-sans/files/playpen-sans-latin-600-normal.woff2') format('woff2');
+  src: url('@fontsource/mali/files/mali-vietnamese-600-normal.woff2') format('woff2');
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309,
+    U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('@fontsource/mali/files/mali-latin-600-normal.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
+  --cream: #f9eedf;
   --pink: #f6d6de;
   --pink-deep: #eeb9c6;
-  --paper: #fff7f2;
+  --paper: #fffaf4;
   --plum: #4a2c3a;
-  --plum-soft: #6e4c5b;
+  --plum-soft: #5e3d4c;
   --cherry: #c2264b;
   --cherry-dark: #9e1b3b;
   --butter: #f7e3a1;
   --vine: #7fa88b;
+  --baby-blue: #a9cbe8;
+  --mint: #9cc5a1;
 
-  --font-hand: 'Playpen Sans', 'Comic Sans MS', cursive;
-  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  /* Garland colours (src/decor.ts); a section may override them */
+  --decor-1: var(--cherry);
+  --decor-2: var(--pink-deep);
+  --decor-3: var(--baby-blue);
+  --decor-4: var(--butter);
 
-  --step--1: 0.875rem;
+  /* Paper grain over every ground: a tiny SVG noise tile, so no image request */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .17 0 0 0 0 .23 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Pink gingham: two half-transparent stripe sets that cross */
+  --gingham:
+    linear-gradient(90deg, rgb(238 185 198 / 0.55) 50%, transparent 50%),
+    linear-gradient(rgb(238 185 198 / 0.55) 50%, transparent 50%);
+
+  --font-script: 'Dancing Script', 'Brush Script MT', cursive;
+  --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --font-body: 'Mali', 'Comic Sans MS', system-ui, sans-serif;
+
+  --step--1: 0.9375rem;
   --step-0: 1.0625rem;
   --step-1: 1.3rem;
   --step-2: 1.65rem;
   --step-3: clamp(2rem, 5vw, 2.6rem);
-  --step-hero: clamp(3.2rem, 13vw, 7.5rem);
+  /* capped by the screen height too, so the hero fits one screen on short laptops */
+  --step-hero: clamp(3.2rem, min(13vw, 11svh), 7.5rem);
 
   --gutter: clamp(1.25rem, 5vw, 3rem);
+  /* Content width, and the box that holds it with the gutter on each side:
+     every section, the top bar and the footer share these edges. */
+  --container: 76rem;
+  --wrap: calc(var(--container) + 2 * var(--gutter));
   --measure: 62ch;
   --radius-paper: 6px;
   --radius-pill: 999px;
+  --topbar-h: 4.25rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-in: 150ms;
+  --t-out: 120ms;
+  --t-press: 90ms;
+
+  /* Tokens read by the vendored taste-skill moments (public/vendor/taste-moments) */
+  --bg: var(--cream);
+  --ink: var(--plum);
+  --accent: var(--cherry);
+  --muted: var(--plum-soft);
+  --surface: var(--paper);
+  --font-text: var(--font-body);
+  --font-display: var(--font-hand);
+  --display-weight: 400;
+  --display-tracking: 0;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --r-md: var(--radius-paper);
+  --r-lg: 10px;
+  --t-small: var(--step--1);
+  --t-lead: var(--step-1);
+  --t-h3: var(--step-2);
+  --t-h2: clamp(1.9rem, 4.6vw, 3.2rem);
+  --nav: 0px;
+  --bar: 0px;
 
   color-scheme: light;
 }
@@ -64,23 +182,27 @@
 
 body {
   margin: 0;
-  background-color: var(--pink);
-  background-image: radial-gradient(rgb(74 44 58 / 0.06) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background: var(--grain) var(--cream);
   color: var(--plum);
   font-family: var(--font-body);
   font-size: var(--step-0);
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Patrick Hand has one weight: headings stay at 400 instead of a faked bold */
 h1,
 h2,
 h3 {
   font-family: var(--font-hand);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.15;
   margin: 0 0 0.6em;
+}
+
+strong,
+b {
+  font-weight: 600;
 }
 
 h2 {
@@ -124,7 +246,7 @@ img {
 
 .skip-link {
   position: absolute;
-  left: 1rem;
+  left: max(var(--gutter), calc((100% - var(--container)) / 2));
   top: -4rem;
   padding: 0.6rem 1rem;
   background: var(--paper);
@@ -135,19 +257,35 @@ img {
   top: 1rem;
 }
 
-/* Top bar */
+/* One container for every section, the top bar and the footer: the section
+   is the full-width band, its single .wrap child holds the content. */
+.wrap {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+/* Top bar: laid over the top of the hero, so the hero is the whole first screen */
 .topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  padding: 0 var(--gutter);
+}
+
+.topbar__wrap {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem var(--gutter);
+  min-height: var(--topbar-h);
 }
 
 .topbar__brand {
   margin: 0;
-  font-family: var(--font-hand);
-  font-size: var(--step-1);
-  font-weight: 600;
+  font-family: var(--font-script);
+  font-size: var(--step-2);
+  font-weight: 700;
+  color: var(--cherry);
 }
 
 .topbar__ig {
@@ -162,11 +300,14 @@ img {
   min-height: 48px;
   padding: 0.7rem 1.4rem;
   border-radius: var(--radius-pill);
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  line-height: 1.2;
   text-decoration: none;
   transition:
-    transform 150ms ease,
-    background-color 150ms ease;
+    transform var(--t-out) var(--ease-out),
+    background-color var(--t-out) ease,
+    box-shadow var(--t-out) ease;
 }
 
 .button--primary {
@@ -177,11 +318,6 @@ img {
 
 .button--primary:hover {
   background: var(--cherry-dark);
-}
-
-.button--primary:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--cherry-dark);
 }
 
 .button--ghost {
@@ -197,7 +333,7 @@ img {
 .polaroid {
   display: block;
   margin: 0;
-  padding: 0.6rem 0.6rem 0;
+  padding: 0.6rem 0.6rem 2.4rem;
   background: var(--paper);
   border-radius: 3px;
   box-shadow:
@@ -218,53 +354,49 @@ img {
   background: rgb(247 227 161 / 0.85);
 }
 
-.polaroid img {
+.polaroid picture {
+  display: block;
+  overflow: hidden;
   border-radius: 2px;
-}
-
-.polaroid figcaption {
-  padding: 0.5rem 0.2rem 0.7rem;
-  font-family: var(--font-hand);
-  font-size: var(--step--1);
-  color: var(--plum-soft);
-}
-
-.polaroid--small {
-  padding-bottom: 0.6rem;
 }
 
 .polaroid--tilt-right {
   rotate: 2deg;
 }
 
-.polaroid--tilt-left {
-  rotate: -2deg;
-}
-
 /* Hero */
 .hero {
   display: grid;
-  gap: 2.5rem;
-  padding: clamp(1.5rem, 6vw, 4rem) var(--gutter) clamp(3rem, 8vw, 6rem);
-  max-width: 76rem;
-  margin: 0 auto;
+  align-content: center;
+  /* one track that may shrink below its content, so the .wrap never overflows */
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+  padding: calc(var(--topbar-h) + clamp(1rem, 2.5vw, 1.5rem)) var(--gutter) clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.hero__kicker {
-  font-family: var(--font-hand);
-  font-size: var(--step-1);
-  color: var(--plum-soft);
-  margin-bottom: 0.25rem;
+.hero > .wrap {
+  display: grid;
+  gap: 2.5rem;
 }
 
 .hero__title {
+  font-family: var(--font-script);
   font-size: var(--step-hero);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  line-height: 1;
   color: var(--cherry);
   text-wrap: balance;
   margin-bottom: 1.5rem;
+}
+
+.hero__title-sub {
+  display: block;
+  margin-top: 0.7rem;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.2;
+  color: var(--plum);
 }
 
 .hero__lead {
@@ -301,44 +433,351 @@ img {
 
 .sticker {
   position: absolute;
-  right: -0.75rem;
-  bottom: 2.5rem;
+  /* on the photograph, clear of the paper frame */
+  right: 1.2rem;
+  bottom: 3rem;
   display: grid;
   place-items: center;
   width: 7.5rem;
   aspect-ratio: 1;
   background: var(--butter);
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-  font-family: var(--font-hand);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: var(--font-script);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cherry-dark);
   padding-top: 0.6rem;
   rotate: 12deg;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 720px) {
+  /* the same split line as every other section: two equal columns, 24px apart */
+  .hero > .wrap {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .hero__photo {
+    width: 100%;
+  }
+}
+
+/* Short laptop screens: tighten the hero text so it still fits one screen */
+@media (min-width: 720px) and (max-height: 820px) {
   .hero {
-    grid-template-columns: 1.2fr 1fr;
-    align-items: center;
+    padding-top: calc(var(--topbar-h) + 0.75rem);
+  }
+
+  .hero__title {
+    margin-bottom: 1rem;
+  }
+
+  .hero__lead {
+    font-size: var(--step-0);
+  }
+
+  .hero__facts {
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
   }
 }
 
 /* Sections */
 .section {
-  padding: clamp(3rem, 8vw, 5.5rem) var(--gutter);
-  max-width: 76rem;
-  margin: 0 auto;
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(var(--h, 1) * 100svh);
+  padding: clamp(3rem, 6vw, 4rem) var(--gutter);
 }
 
+.zones {
+  --h: 2;
+}
+
+/* Where the content needs more than one screen, the section takes two */
+@media (min-width: 720px) and (max-width: 1199px) {
+  .requirements {
+    --h: 2;
+  }
+}
+
+@media (max-width: 719px) {
+  .brands,
+  .benefits,
+  .requirements {
+    --h: 2;
+  }
+}
+
+/* Grounds: cream paper is the page; pink and pink gingham alternate with it.
+   Text on gingham sits on a paper sheet, so its contrast never depends on
+   which square it lands on. */
+.tour,
+.statement,
+.footer {
+  --bg: var(--pink);
+  background: var(--grain) var(--pink);
+}
+
+.brands,
+.benefits {
+  background: var(--grain), var(--gingham), var(--cream);
+  background-size:
+    auto,
+    32px 32px,
+    32px 32px;
+}
+
+.paper-sheet {
+  position: relative;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: var(--grain) var(--paper);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    0 1px 2px rgb(74 44 58 / 0.14),
+    0 14px 30px -18px rgb(74 44 58 / 0.4);
+}
+
+/* a strip of washi tape holding the sheet */
+.paper-sheet::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 2rem;
+  width: 96px;
+  height: 24px;
+  rotate: -4deg;
+  background: rgb(169 203 232 / 0.8);
+}
+
+.paper-sheet > :last-child {
+  margin-bottom: 0;
+}
+
+/* Garlands (src/decor.ts draws them into these boxes) */
+.has-garland {
+  position: relative;
+  /* clips the garland's ends at the screen edge without making a scroll container,
+     so sticky children (the tour, the zone map) still stick */
+  overflow-x: clip;
+}
+
+:is(.section, .footer).has-garland {
+  padding-top: calc(clamp(3rem, 6vw, 4rem) + 3.5rem);
+}
+
+.garland {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.garland svg {
+  display: block;
+  overflow: visible;
+}
+
+.garland__string,
+.garland__thread {
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 1.5;
+}
+
+.garland__flag,
+.garland__star,
+.garland__bow-part,
+.garland__bow-knot {
+  stroke: var(--plum);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.garland__stitch {
+  fill: none;
+  stroke: rgb(255 250 244 / 0.85);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.garland__ribbon {
+  fill: none;
+  stroke: var(--baby-blue);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.garland__bow-part {
+  fill: var(--cherry);
+}
+
+.garland__bow-knot {
+  fill: var(--cherry-dark);
+}
+
+/* Each item hangs from its top edge, so it turns around that point */
+.garland__item {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.garland--bunting .garland__item {
+  animation: garland-flutter 3.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.45s);
+}
+
+.garland--chain .garland__item {
+  animation: garland-bob 2.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.18s);
+}
+
+.garland--stars .garland__item {
+  animation: garland-swing 4s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+.garland--stars .garland__star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: garland-twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.9s);
+}
+
+.garland--ribbon .garland__bow {
+  animation: garland-flutter 2.4s ease-in-out infinite alternate;
+}
+
+/* Loops run only while the garland is on screen (decor.ts sets data-decor-live) */
+.garland:not([data-decor-live]) * {
+  animation-play-state: paused;
+}
+
+@keyframes garland-flutter {
+  from {
+    rotate: -5deg;
+  }
+
+  to {
+    rotate: 5deg;
+  }
+}
+
+@keyframes garland-bob {
+  from {
+    translate: 0 -2px;
+  }
+
+  to {
+    translate: 0 3px;
+  }
+}
+
+@keyframes garland-swing {
+  from {
+    rotate: -7deg;
+  }
+
+  to {
+    rotate: 7deg;
+  }
+}
+
+@keyframes garland-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+    scale: 0.82;
+  }
+}
+
+/* Per-section garland colours */
 .brands {
-  background: var(--paper);
-  max-width: none;
+  --decor-1: var(--cherry);
+  --decor-2: var(--paper);
+  --decor-3: var(--mint);
+  --decor-4: var(--baby-blue);
 }
 
-.brands > * {
-  max-width: 68rem;
-  margin-left: auto;
-  margin-right: auto;
+.benefits {
+  --decor-1: var(--baby-blue);
+  --decor-2: var(--paper);
+  --decor-3: var(--mint);
+  --decor-4: var(--cherry);
+}
+
+.tour,
+.statement {
+  --decor-1: var(--butter);
+  --decor-2: var(--paper);
+  --decor-3: var(--baby-blue);
+  --decor-4: var(--cherry);
+}
+
+/* The hero's short bunting is strung over the polaroid */
+.hero__photo .garland {
+  inset: -3.4rem -0.5rem auto;
+}
+
+/* The tour holds the screen: its star string hangs beside the heading, inside the pinned box */
+.tour .mo-ph {
+  position: relative;
+}
+
+.tour .garland {
+  left: auto;
+  width: min(46%, 34rem);
+}
+
+/* Line drawings: plain SVG files in public/decor, replaceable one by one */
+.doodle {
+  pointer-events: none;
+  user-select: none;
+}
+
+.has-doodle {
+  position: relative;
+}
+
+.doodle--corner {
+  position: absolute;
+  right: clamp(0.5rem, 3vw, 2rem);
+  top: clamp(-2.5rem, -3vw, -1rem);
+  width: clamp(4.5rem, 10vw, 7.5rem);
+  height: auto;
+  rotate: 6deg;
+}
+
+.doodle--inline {
+  display: inline-block;
+  width: 3.4rem;
+  height: auto;
+  margin-left: 0.5rem;
+  vertical-align: -0.2em;
+  rotate: -8deg;
+}
+
+@media (max-width: 719px) {
+  .tour .garland {
+    width: 40%;
+  }
+
+  .doodle--corner {
+    width: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garland * {
+    animation: none !important;
+  }
 }
 
 .brands__list {
@@ -370,9 +809,60 @@ img {
   max-width: var(--measure);
 }
 
-@media (min-width: 760px) {
-  .brands__list {
-    grid-template-columns: repeat(3, 1fr);
+/* Text beside one photograph (brands, benefits) */
+.brands__inner,
+.benefits__inner {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 720px) {
+  .brands__inner,
+  .benefits__inner,
+  .register {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+}
+
+.benefits__list + .button {
+  margin-top: 0.5rem;
+}
+
+.photo-frame {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-paper);
+}
+
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.brands__photo img,
+.benefits__photo img {
+  aspect-ratio: 4 / 5;
+  max-height: 72svh;
+}
+
+/* Photo chapters (vendored moment): on the section edges while it holds the screen */
+/* Live, the section is a tall block whose sticky box must start at its top.
+   .section centres its content (align-content), which also applies to block
+   containers since Chrome 123, so it is reset here. */
+.tour.is-live {
+  align-content: normal;
+}
+
+.tour.is-live > .mo-ph {
+  width: calc(100% - 2 * var(--gutter));
+}
+
+@media (max-width: 759px) {
+  :root {
+    --bar: calc(52px + 2rem);
   }
 }
 
@@ -388,9 +878,19 @@ img {
 }
 
 @media (min-width: 960px) {
+  /* Text on the left, the map on the right, on the same split line as the other sections */
   .zone-explorer {
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
     align-items: start;
+  }
+
+  .zone-map {
+    order: 2;
+  }
+
+  .zone-map__stage {
+    aspect-ratio: 1 / 1;
   }
 
   .zone-map {
@@ -408,7 +908,7 @@ img {
 }
 
 .zone-map__stage {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   max-height: 70vh;
   width: 100%;
   touch-action: pan-y;
@@ -444,8 +944,7 @@ img {
   background: var(--paper);
   border: 1.5px solid var(--plum);
   font-family: var(--font-hand);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.95rem;
   color: var(--plum);
 }
 
@@ -476,7 +975,8 @@ img {
   background: var(--paper);
   color: var(--plum);
   font: inherit;
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
   cursor: pointer;
 }
 
@@ -564,8 +1064,9 @@ img {
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--t-out) ease,
+    background-color var(--t-out) ease,
+    transform var(--t-out) var(--ease-out);
 }
 
 .zone:hover {
@@ -579,8 +1080,7 @@ img {
 
 .zone__id {
   font-family: var(--font-hand);
-  font-size: var(--step-1);
-  font-weight: 600;
+  font-size: var(--step-2);
   color: var(--cherry);
 }
 
@@ -598,16 +1098,6 @@ img {
   .zone__id {
     grid-row: span 2;
   }
-}
-
-.zone-area__photos {
-  display: flex;
-  gap: 1rem;
-  padding-top: 0.75rem;
-}
-
-.zone-area__photos .polaroid {
-  width: min(48%, 14rem);
 }
 
 .zone-rules {
@@ -630,9 +1120,27 @@ img {
   gap: 1.5rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   .requirements__grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.requirements__photo img {
+  aspect-ratio: 4 / 3;
+}
+
+/* Side by side, the cards set the row height; the photograph only fills its cell */
+@media (min-width: 720px) {
+  .requirements__photo {
+    position: relative;
+    min-height: 18rem;
+  }
+
+  .requirements__photo img {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
   }
 }
 
@@ -702,23 +1210,57 @@ img {
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
 
-/* Register */
+/* Closing footer: the register call beside a photograph, then the legal line */
+.footer {
+  display: grid;
+  min-height: 100svh;
+  padding: clamp(3rem, 6vw, 4rem) var(--gutter) 4.5rem;
+}
+
+.footer__wrap {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 2rem;
+}
+
 .register {
-  text-align: center;
+  display: grid;
+  align-self: center;
+  row-gap: 2.5rem;
 }
 
 .register h2 {
-  font-size: clamp(2.4rem, 8vw, 4rem);
   color: var(--cherry);
 }
 
-.register__contact {
-  margin-top: 1.5rem;
+.register__text p {
+  max-width: var(--measure);
 }
 
-.footer {
-  padding: 2rem var(--gutter) 6rem;
-  text-align: center;
+.register__contact {
+  margin-bottom: 2rem;
+}
+
+.register__photo img {
+  aspect-ratio: 4 / 5;
+  max-height: 64svh;
+}
+
+/* Stacked on a phone: the photo stays short so the call and the legal line fit one screen */
+@media (max-width: 719px) {
+  .register__photo img {
+    max-height: 28svh;
+  }
+}
+
+.button--large {
+  min-height: 56px;
+  padding: 0.9rem 2rem;
+  font-size: var(--step-1);
+}
+
+.footer__legal {
+  margin: 0;
   font-size: var(--step--1);
   color: var(--plum-soft);
 }
@@ -736,7 +1278,8 @@ img {
   border-radius: var(--radius-pill);
   background: var(--cherry);
   color: #fff;
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
   text-decoration: none;
   box-shadow: 0 8px 20px -8px rgb(74 44 58 / 0.6);
   translate: 0 160%;
@@ -751,6 +1294,133 @@ img {
 @media (min-width: 760px) {
   .sticky-cta {
     display: none;
+  }
+}
+
+/* Hero entrance, once on load. <html class="m-enter"> comes from the inline
+   script in index.html, which skips it under reduced motion; hero-entrance.ts
+   splits the h1 into word masks. Every keyframe ends at the resting style, so
+   a missed script leaves the page as it is without motion. */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes enter-word {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes enter-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes enter-stamp {
+  0% {
+    opacity: 0;
+    scale: 1.6;
+  }
+
+  60% {
+    opacity: 1;
+    scale: 0.92;
+  }
+}
+
+.m-enter:not(.m-enter-done) .hero__title:not(.is-split) {
+  opacity: 0;
+}
+
+.hero__title .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for Vietnamese tone marks and descenders inside the mask */
+  padding: 0.2em 0 0.12em;
+  margin: -0.2em 0 -0.12em;
+}
+
+.hero__title .word > span {
+  display: inline-block;
+  animation: enter-word 700ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.m-enter [data-enter] :is(.hero__lead, .hero__facts, .hero__actions) {
+  animation: enter-rise 520ms var(--ease-out) both;
+}
+
+.m-enter [data-enter] .hero__lead {
+  animation-delay: 260ms;
+}
+
+.m-enter [data-enter] .hero__facts {
+  animation-delay: 320ms;
+}
+
+.m-enter [data-enter] .hero__actions {
+  animation-delay: 380ms;
+}
+
+.m-enter [data-enter-media] {
+  animation: enter-rise 520ms var(--ease-out) 60ms both;
+}
+
+.m-enter [data-enter-media] img {
+  animation: enter-settle 1100ms var(--ease-out) 60ms both;
+}
+
+.m-enter [data-enter-media] .sticker {
+  animation: enter-stamp 480ms var(--ease-out) 760ms both;
+}
+
+/* Hover layer: only where a real pointer can hover */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    transform: translateY(-1px);
+    transition-duration: var(--t-in);
+  }
+
+  .button:active {
+    transform: translateY(1px) scale(0.985);
+    transition-duration: var(--t-press);
+  }
+
+  .button--primary:active {
+    box-shadow: 0 1px 0 var(--cherry-dark);
+  }
+
+  .zone:hover {
+    transform: translateY(-2px);
+    transition-duration: var(--t-in);
+  }
+
+  .zone:active {
+    transform: translateY(0);
+    transition-duration: var(--t-press);
+  }
+
+  /* Text links keep a visible underline at rest and redraw it on hover */
+  :is(.topbar__ig, .hero__facts a, .section p a, .footer p a) {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+    padding-bottom: 0.1em;
+  }
+
+  :is(.topbar__ig, .hero__facts a, .section p a, .footer p a):hover {
+    animation: underline-draw 320ms var(--ease-out);
+  }
+}
+
+@keyframes underline-draw {
+  from {
+    background-size: 0 1.5px;
   }
 }
 

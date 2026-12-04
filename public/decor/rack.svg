@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" fill="none" stroke="#4a2c3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Clothes rack with three hangers. Replace this file to change the drawing. -->
+  <path d="M18 132 L30 20 L130 20 L142 132"/>
+  <path d="M8 132 L40 132 M120 132 L152 132"/>
+  <path d="M30 20 L130 20" stroke-width="4"/>
+  <path d="M52 20 C52 12 60 12 60 18 L60 26 L42 40 L78 40 L60 26" />
+  <path d="M42 40 L38 92 L82 92 L78 40" fill="#eeb9c6"/>
+  <path d="M90 20 C90 12 98 12 98 18 L98 26 L84 38 L112 38 L98 26"/>
+  <path d="M84 38 L80 100 L116 100 L112 38" fill="#a9cbe8"/>
+  <path d="M120 20 C120 13 127 13 127 18 L127 26 L117 36 L137 36 L127 26"/>
+  <path d="M117 36 L119 80 L135 80 L137 36" fill="#f7e3a1"/>
+</svg>

@@ -6,6 +6,7 @@ One-page site where brands read everything about Meb club's pop-up "The Holiday 
 
 - Vite + TypeScript, no UI framework. The page is static HTML, so search engines and link previews (Instagram, Zalo, Facebook) read the full content without running JavaScript.
 - three.js renders the zone map. It is loaded only when the map scrolls into view (`import()` in `src/zone-map.ts`), so the text and the register buttons never wait for it.
+- Two scroll moments from [taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT), vendored unmodified in `public/vendor/taste-moments/` and served as plain files: `photo-chapters` (the venue tour) and `word-highlight` (the statement). `src/main.ts` loads them with a script tag, because Vite does not let source code import files from `public/`. Their CSS reads the token block at the top of `src/style.css`.
 - Playwright for end-to-end tests, ESLint + Prettier for code style.
 
 ## Setup
@@ -44,6 +45,8 @@ Both values are public: they appear in the HTML. They are configuration, not sec
 
 - All text and prices are in `index.html`. Zone prices live only there (the zone buttons); the 3D map reads zone ids, not prices.
 - The 3D layout of the venue is in `src/scene/layout.ts`. Change the tile rectangles to move zones.
+- Line drawings (clothes rack, round table, star, bow) are plain SVG files in `public/decor/`. Replace a file with one of the same name to change a drawing; keep `alt=""` on its `<img>`, they are decoration.
+- Garland colours come from `--decor-1` to `--decor-4` in `src/style.css`; a section can override them.
 - Photos: add the raw file name and a slug to `PHOTOS` in `scripts/optimize-images.mjs`, run the script, then reference `/images/<slug>-640.webp` (and `.avif`) in the HTML.
 
 ## Deploy (Vercel)
@@ -57,6 +60,9 @@ Both values are public: they appear in the HTML. They are configuration, not sec
 - **Zone split is illustrative.** The brief says where areas A, B and C are, but not how B and C are divided into B1/B2 and C1–C3. The 3D map shows a plausible split and the page says it is a sketch. Replace it in `src/scene/layout.ts` once the client sends a floor plan.
 - **Photos.** Only photos without clearly identifiable visitors are used. The optimize script drops all EXIF metadata, because iPhone photos carry GPS coordinates.
 - **3D accessibility.** The zone buttons are the real control and work with keyboard and screen readers; the canvas mirrors them. Without WebGL the map is replaced by a photo and the list still has every price. Drag only rotates horizontally (`touch-action: pan-y`), so the map never traps page scrolling on phones. The map renders on demand and stops when nothing moves.
-- **Fonts.** Self-hosted (no request to Google Fonts). The display face ships one weight with only latin + vietnamese subsets (~105 KB).
+- **Fonts.** Three handwritten faces, self-hosted (no request to Google Fonts), each with only the latin + vietnamese subsets (~113 KB in all): Dancing Script 700 for the title and short accents, Patrick Hand for headings and buttons, Mali 400/600 for reading text. Mali was picked for body text because it is the least stylised of the handwritten faces with Vietnamese support and has a real bold. Patrick Hand has a single weight, so headings stay at 400 rather than a browser-faked bold.
+- **Decoration.** Garlands (bunting, paper chains, star strings, a ribbon with a bow) are drawn by `src/decor.ts` into empty `aria-hidden` `<div data-garland>` boxes, at the box's real pixel width so pennants keep their size on phones. Their loops are CSS only, run only while on screen, and stop under `prefers-reduced-motion`. Without JavaScript the boxes stay empty. Grounds alternate cream paper, pink and pink gingham; text on gingham sits on a paper sheet so its contrast does not depend on the squares.
+- **Motion.** The hero enters once on load (`src/hero-entrance.ts` plus the `enter-*` keyframes in `src/style.css`; the inline script in `index.html` decides whether it plays). The tour and the statement react to scrolling, the 3D map plays a short intro the first time it is in view, and buttons, zone buttons and text links react to hover only on devices with a real pointer. Sections do not fade in on scroll: it delays reading for little gain. With `prefers-reduced-motion: reduce` everything is shown at rest, and every motion ends at the normal style, so a failed script never hides content.
+- **Design review exceptions.** The taste-skill checker flags a few things that are deliberate here: a 3D map on a venue page (the client chose it), the full street address (vendors need it to find the venue), the tilted hero polaroid (the client's scrapbook look), looping garlands and patterned grounds on a venue page (the client's party-decoration mood), and shader warnings that come from three.js itself. These are recorded as waivers in `.taste-skill/waivers.json` (local, not committed).
 - **TypeScript 6, not 7.** `typescript-eslint` does not support TypeScript 7 yet.
 - **Inspiration images.** The client's Mood&Tone references belong to other brands. They were used for style direction only; nothing from them is copied into the page.
