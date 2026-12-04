@@ -3,3 +3,5 @@ public/images
 package-lock.json
 public/vendor
 .taste-skill
+# Search Console verification: must stay byte for byte as Google issued it
+public/google*.html
