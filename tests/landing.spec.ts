@@ -181,6 +181,15 @@ test.describe('motion', () => {
     expect(new URL(page.url()).hash).toBe('#khu-vuc');
   });
 
+  test('only a mouse or trackpad gets smooth wheel scrolling; touch scrolls natively', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const html = page.locator('html');
+    // set by setupReveal, which runs after setupSmoothScroll: the scripts have run
+    await expect(html).toHaveClass(/reveal-ready/);
+    if (isMobile) await expect(html).not.toHaveClass(/lenis/);
+    else await expect(html).toHaveClass(/lenis/);
+  });
+
   test('reduced motion shows every room and the whole statement at rest, without smooth scrolling', async ({
     page,
   }) => {
