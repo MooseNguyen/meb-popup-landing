@@ -248,6 +248,72 @@ test.describe('decoration', () => {
     await expect(page.locator('body')).toHaveCSS('font-family', /^Mali/);
   });
 
+  test('a line of text takes the same room in each fallback font as in its web font', async ({ page }) => {
+    await page.goto('/');
+    // The fallbacks promise matching glyph metrics, not identical line breaks: a
+    // paragraph can still wrap one word differently at some widths. So one
+    // unwrapped line of the page's own text is compared, width and height.
+    const pairs = [
+      ['700 32px "Dancing Script"', '700 32px "Dancing Script Fallback"'],
+      ['400 32px "Patrick Hand"', '400 32px "Patrick Hand Fallback"'],
+      ['400 32px Mali', '400 32px "Mali Fallback"'],
+      ['600 32px Mali', '600 32px "Mali Fallback"'],
+    ];
+    const ratios = await page.evaluate(async (fontPairs) => {
+      const sample = document.querySelector('.hero__lead')?.textContent?.trim() ?? '';
+      const lineBox = (font: string) => {
+        const line = document.createElement('span');
+        line.style.cssText = `position:absolute;white-space:nowrap;line-height:normal;font:${font}`;
+        line.textContent = sample;
+        document.body.append(line);
+        const { width, height } = line.getBoundingClientRect();
+        line.remove();
+        return { width, height };
+      };
+      await Promise.all(fontPairs.map(([webFont]) => document.fonts.load(webFont, sample)));
+      return fontPairs.map(([webFont, fallbackFont]) => {
+        const web = lineBox(webFont);
+        const fallback = lineBox(fallbackFont);
+        return { font: webFont, width: fallback.width / web.width, height: fallback.height / web.height };
+      });
+    }, pairs);
+    for (const { font, width, height } of ratios) {
+      expect(width, `${font} width`).toBeCloseTo(1, 1);
+      expect(height, `${font} height`).toBeCloseTo(1, 1);
+    }
+  });
+
+  test('drawings and note cards hold still while the page scrolls, then move again', async ({ page }) => {
+    await page.goto('/');
+    // Only what is on screen runs at all. With the sheet's corner drawing in
+    // view, at least one note card is on screen too, on phones and desktops.
+    const corner = page.locator('.brands .doodle--corner');
+    await corner.scrollIntoViewIfNeeded();
+    const drawing = corner.locator('img');
+    const note = page.locator('.brands .note[data-decor-live]').first();
+    await expect(drawing).toHaveCSS('animation-play-state', 'running');
+    // the float is the last of a note's three animations
+    await expect(note).toHaveCSS('animation-play-state', /running$/);
+
+    // Scrolled and read in one task: the pause lasts only 150ms after the last
+    // scroll event, which a slow test machine could miss between two steps.
+    const whileScrolling = await page.evaluate(() => {
+      window.dispatchEvent(new Event('scroll'));
+      const playState = (selector: string) =>
+        getComputedStyle(document.querySelector(selector)!).animationPlayState.split(', ').at(-1);
+      return {
+        root: document.documentElement.classList.contains('is-scrolling'),
+        drawing: playState('.brands .doodle--corner img'),
+        note: playState('.brands .note[data-decor-live]'),
+      };
+    });
+    expect(whileScrolling).toEqual({ root: true, drawing: 'paused', note: 'paused' });
+
+    await expect(page.locator('html')).not.toHaveClass(/is-scrolling/);
+    await expect(drawing).toHaveCSS('animation-play-state', 'running');
+    await expect(note).toHaveCSS('animation-play-state', /running$/);
+  });
+
   test('garlands are drawn but hidden from assistive technology', async ({ page }) => {
     await page.goto('/');
     const garlands = page.locator('[data-garland]');

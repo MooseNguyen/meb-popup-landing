@@ -233,16 +233,18 @@ export function setupGarlands(root: ParentNode = document): void {
     resizer.observe(box);
   }
   runLoopsOnScreen(boxes);
-  pauseGarlandsWhileScrolling();
+  pauseLoopsWhileScrolling();
 }
 
-// A garland's pennants are shapes inside an SVG, which the browser cannot move
-// on the GPU: every frame of their loop repaints the garland and the ground
-// behind it. While the page scrolls that work competes with drawing the newly
-// uncovered screen, so the garlands hold still until scrolling has stopped.
+// While the page scrolls, html.is-scrolling holds the idle loops still until
+// scrolling has stopped. A garland's pennants are shapes inside an SVG, which the
+// browser cannot move on the GPU: every frame of their loop repaints the garland
+// and the ground behind it. The drawings' sway and the notes' float stop too:
+// smooth scrolling (Lenis) makes every scroll frame on the main thread, which
+// should then do nothing else.
 const SCROLL_SETTLE_MS = 150;
 
-function pauseGarlandsWhileScrolling(): void {
+function pauseLoopsWhileScrolling(): void {
   const root = document.documentElement;
   let settle = 0;
   window.addEventListener(

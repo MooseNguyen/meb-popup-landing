@@ -92,6 +92,61 @@
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Fallbacks shown until the web fonts arrive: Arial, or Liberation Sans on Linux
+   (made with Arial's exact metrics, so the same values fit), Roboto on Android; resized
+   and given each web font's ascent and descent, so a line of text takes about
+   the same room before and after the swap. Without them the hero's text was
+   85px taller in the fallback, and the swap pushed everything below it up: a
+   layout shift of 0.25 on a slow phone. Values were measured against Arial on
+   the page's own text (canvas measureText); re-measure if a font changes. */
+@font-face {
+  font-family: 'Dancing Script Fallback';
+  font-weight: 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'),
+    local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 77.89%;
+  ascent-override: 118.12%;
+  descent-override: 35.95%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Patrick Hand Fallback';
+  font-weight: 400;
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Roboto'),
+    local('Roboto-Regular');
+  size-adjust: 79.09%;
+  ascent-override: 131.5%;
+  descent-override: 39.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Mali Fallback';
+  font-weight: 400;
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Roboto'),
+    local('Roboto-Regular');
+  size-adjust: 108.45%;
+  ascent-override: 96.82%;
+  descent-override: 23.05%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Mali Fallback';
+  font-weight: 600;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'),
+    local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 104.06%;
+  ascent-override: 100.9%;
+  descent-override: 24.02%;
+  line-gap-override: 0%;
+}
+
 :root {
   --cream: #f9eedf;
   --pink: #f6d6de;
@@ -123,9 +178,9 @@
      under each is the fallback while it loads */
   --tile: 160px;
 
-  --font-script: 'Dancing Script', 'Brush Script MT', cursive;
-  --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
-  --font-body: 'Mali', 'Comic Sans MS', system-ui, sans-serif;
+  --font-script: 'Dancing Script', 'Dancing Script Fallback', cursive;
+  --font-hand: 'Patrick Hand', 'Patrick Hand Fallback', cursive;
+  --font-body: 'Mali', 'Mali Fallback', system-ui, sans-serif;
 
   --step--1: 0.9375rem;
   --step-0: 1.0625rem;
@@ -597,6 +652,13 @@ img {
   animation-play-state: running;
 }
 
+/* the float holds still while the page scrolls; the reveal and the scroll-linked
+   settle keep running */
+.is-scrolling .note[data-decor-live],
+.is-scrolling .is-revealed:not(.is-instant) .note[data-reveal][data-decor-live] {
+  animation-play-state: running, running, paused;
+}
+
 @supports (animation-timeline: view()) {
   .note,
   .is-revealed:not(.is-instant) .note[data-reveal] {
@@ -886,7 +948,11 @@ img {
   animation-delay: -2.6s;
 }
 
-.doodle:not([data-decor-live]) img {
+/* Loops run only on screen, and hold still while the page scrolls
+   (.is-scrolling, set by decor.ts): with smooth scrolling every frame of the
+   scroll is made on the main thread, so it should do nothing else then */
+.doodle:not([data-decor-live]) img,
+.is-scrolling .doodle img {
   animation-play-state: paused;
 }
 
