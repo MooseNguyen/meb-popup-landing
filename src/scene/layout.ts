@@ -15,6 +15,9 @@ export type ZoneTile = {
   area: 'A' | 'B' | 'C';
   rect: Rect;
   floorY: number;
+  // Shifts the label and rack along x from the tile centre, so labels on
+  // tiles that sit close together on screen do not overlap.
+  markerOffsetX?: number;
 };
 
 export const GROUND_Y = 0;
@@ -28,9 +31,10 @@ export const ZONE_TILES: ZoneTile[] = [
   { id: 'A2', area: 'A', floorY: GROUND_Y, rect: { x1: -2.4, x2: 3.7, z1: -0.6, z2: 3.6 } },
   { id: 'B1', area: 'B', floorY: GROUND_Y, rect: { x1: -3.7, x2: -0.15, z1: -5.7, z2: -1.4 } },
   { id: 'B2', area: 'B', floorY: GROUND_Y, rect: { x1: 0.15, x2: 3.7, z1: -5.7, z2: -1.4 } },
-  { id: 'C1', area: 'C', floorY: UPPER_Y, rect: { x1: -3.7, x2: -1.35, z1: -5.7, z2: -1.3 } },
-  { id: 'C2', area: 'C', floorY: UPPER_Y, rect: { x1: -1.15, x2: 1.15, z1: -5.7, z2: -1.3 } },
-  { id: 'C3', area: 'C', floorY: UPPER_Y, rect: { x1: 1.35, x2: 3.7, z1: -5.7, z2: -1.3 } },
+  // Upstairs strips run the full width of the floor, back (C1) to front (C3).
+  { id: 'C1', area: 'C', floorY: UPPER_Y, rect: { x1: -3.7, x2: 3.7, z1: -5.7, z2: -4.37 }, markerOffsetX: 2 },
+  { id: 'C2', area: 'C', floorY: UPPER_Y, rect: { x1: -3.7, x2: 3.7, z1: -4.17, z2: -2.83 } },
+  { id: 'C3', area: 'C', floorY: UPPER_Y, rect: { x1: -3.7, x2: 3.7, z1: -2.63, z2: -1.3 }, markerOffsetX: -2 },
 ];
 
 export const TREE_POSITION = { x: -1.6, z: 1.4 };

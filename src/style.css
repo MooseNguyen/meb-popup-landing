@@ -1782,7 +1782,8 @@ img {
 @media (min-width: 960px) {
   /* Text on the left, the map on the right, on the same split line as the other sections */
   .zone-explorer {
-    grid-template-columns: 1fr 1fr;
+    /* The map gets the wider column so the 3D model reads at a glance */
+    grid-template-columns: 2fr 3fr;
     column-gap: 24px;
     align-items: start;
   }

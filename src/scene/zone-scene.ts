@@ -44,7 +44,7 @@ const COLORS = {
   area: { A: 0xf3c4cf, B: 0xf7e3a1, C: 0xcfe0d3 },
 } as const;
 
-const VIEW_HEIGHT = 17;
+const VIEW_HEIGHT = 14;
 const CAMERA_TARGET = new THREE.Vector3(0, 2, 0.4);
 const CAMERA_DISTANCE = 40;
 const ELEVATION = THREE.MathUtils.degToRad(34);
@@ -177,13 +177,14 @@ export function createZoneScene(container: HTMLElement, options: Options): ZoneS
     const parent = tile.floorY === UPPER_Y ? upperFloor : scene;
     const mesh = addBlock(tile.rect, tile.floorY, TILE_HEIGHT, material, true, parent) as TileEntry['mesh'];
     mesh.userData.zoneId = tile.id;
-    addRack(mesh, outlineMaterial, disposables);
+    const markerX = tile.markerOffsetX ?? 0;
+    addRack(mesh, markerX, outlineMaterial, disposables);
 
     const label = document.createElement('span');
     label.className = 'zone-label';
     label.textContent = tile.id;
     const labelObject = new CSS2DObject(label);
-    labelObject.position.set(0, 1.5, 0);
+    labelObject.position.set(markerX, 1.5, 0);
     mesh.add(labelObject);
 
     return { tile, mesh, label: labelObject, baseY: mesh.position.y, lift: 0 };
@@ -491,7 +492,12 @@ function addTree(
 }
 
 // A tiny clothes rack on each tile, a nod to "one slot = one rack".
-function addRack(tile: THREE.Mesh, material: THREE.LineBasicMaterial, disposables: Array<{ dispose(): void }>): void {
+function addRack(
+  tile: THREE.Mesh,
+  offsetX: number,
+  material: THREE.LineBasicMaterial,
+  disposables: Array<{ dispose(): void }>,
+): void {
   const w = 0.5;
   const h = 0.7;
   const points = [
@@ -509,6 +515,6 @@ function addRack(tile: THREE.Mesh, material: THREE.LineBasicMaterial, disposable
   const geometry = new THREE.BufferGeometry().setFromPoints(points);
   disposables.push(geometry);
   const rack = new THREE.LineSegments(geometry, material);
-  rack.position.y = TILE_HEIGHT / 2;
+  rack.position.set(offsetX, TILE_HEIGHT / 2, 0);
   tile.add(rack);
 }
